@@ -26,3 +26,7 @@ Desktop.ini
 # Optional package folders
 vendor/
 node_modules/
+
+# Local project docs & task tracking (keep folder only)
+docs/*
+!docs/.gitkeep
