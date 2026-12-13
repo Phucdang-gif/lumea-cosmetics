@@ -1,5 +1,5 @@
 -- ============================================================
--- Lumea Cosmetics - Initial Database Schema (ERD & EER)
+-- Lumea Cosmetics - Initial Database Schema (25 Tables, ERD/EER/RDM)
 -- Học phần: Lập trình web và ứng dụng nâng cao (SGU)
 -- Môi trường: XAMPP (PHP 7+ & MySQL/MariaDB)
 -- Charset: utf8mb4_unicode_ci
@@ -22,28 +22,31 @@ DROP TABLE IF EXISTS orders;
 DROP TABLE IF EXISTS coupons;
 DROP TABLE IF EXISTS cart_items;
 DROP TABLE IF EXISTS carts;
+DROP TABLE IF EXISTS product_tool_specs;
+DROP TABLE IF EXISTS product_hair_specs;
 DROP TABLE IF EXISTS product_fragrance_specs;
 DROP TABLE IF EXISTS product_makeup_specs;
 DROP TABLE IF EXISTS product_skincare_specs;
-DROP TABLE IF EXISTS product_skin_types;
+DROP TABLE IF EXISTS product_concerns;
 DROP TABLE IF EXISTS product_images;
 DROP TABLE IF EXISTS product_variants;
 DROP TABLE IF EXISTS products;
 DROP TABLE IF EXISTS brands;
-DROP TABLE IF EXISTS subcategories;
 DROP TABLE IF EXISTS categories;
+DROP TABLE IF EXISTS customer_concerns;
 DROP TABLE IF EXISTS user_addresses;
 DROP TABLE IF EXISTS admin_profiles;
 DROP TABLE IF EXISTS customer_profiles;
 DROP TABLE IF EXISTS users;
-DROP TABLE IF EXISTS skin_types;
+DROP TABLE IF EXISTS concerns;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
--- 1. Danh mục chuẩn loại da
-CREATE TABLE skin_types (
+-- 1. Danh mục chuẩn Nhu cầu / Tình trạng (Da, Tóc, Môi, Cơ thể)
+CREATE TABLE concerns (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    code VARCHAR(30) NOT NULL UNIQUE,
+    group_type ENUM('skin', 'hair', 'lip', 'body') NOT NULL,
+    code VARCHAR(50) NOT NULL UNIQUE,
     name VARCHAR(100) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -63,12 +66,9 @@ CREATE TABLE users (
 -- 3. Hồ sơ Khách hàng (EER Subtype IS-A users)
 CREATE TABLE customer_profiles (
     user_id INT PRIMARY KEY,
-    skin_type_id INT NULL,
     loyalty_points INT NOT NULL DEFAULT 0,
     CONSTRAINT fk_cust_user FOREIGN KEY (user_id)
-        REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT fk_cust_skin_type FOREIGN KEY (skin_type_id)
-        REFERENCES skin_types(id) ON DELETE SET NULL ON UPDATE CASCADE
+        REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 4. Hồ sơ Quản trị viên (EER Subtype IS-A users)
@@ -96,23 +96,29 @@ CREATE TABLE user_addresses (
     INDEX idx_addresses_user_default (user_id, is_default)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 6. Chủng loại mỹ phẩm (Cấp 1)
-CREATE TABLE categories (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    slug VARCHAR(120) NOT NULL UNIQUE,
-    sort_order INT NOT NULL DEFAULT 0
+-- 6. Bảng nối N-N: Tình trạng Da/Tóc/Môi/Cơ thể của Khách hàng
+CREATE TABLE customer_concerns (
+    user_id INT NOT NULL,
+    concern_id INT NOT NULL,
+    PRIMARY KEY (user_id, concern_id),
+    CONSTRAINT fk_cc_cust FOREIGN KEY (user_id)
+        REFERENCES customer_profiles(user_id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_cc_concern FOREIGN KEY (concern_id)
+        REFERENCES concerns(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    INDEX idx_cc_concern_user (concern_id, user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 7. Thể loại mỹ phẩm (Cấp 2)
-CREATE TABLE subcategories (
+-- 7. Cây danh mục sản phẩm 3 tầng (tự tham chiếu parent_id)
+CREATE TABLE categories (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    category_id INT NOT NULL,
+    parent_id INT NULL,
+    level TINYINT(1) NOT NULL DEFAULT 1,
     name VARCHAR(100) NOT NULL,
     slug VARCHAR(120) NOT NULL UNIQUE,
     sort_order INT NOT NULL DEFAULT 0,
-    CONSTRAINT fk_subcat_cat FOREIGN KEY (category_id)
-        REFERENCES categories(id) ON DELETE RESTRICT ON UPDATE CASCADE
+    CONSTRAINT fk_cat_parent FOREIGN KEY (parent_id)
+        REFERENCES categories(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    INDEX idx_categories_parent_sort (parent_id, sort_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 8. Thương hiệu mỹ phẩm
@@ -126,10 +132,10 @@ CREATE TABLE brands (
 -- 9. Bảng cha Sản phẩm mỹ phẩm (EER Supertype)
 CREATE TABLE products (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    subcategory_id INT NOT NULL,
+    category_id INT NOT NULL,
     brand_id INT NOT NULL,
     name VARCHAR(200) NOT NULL,
-    product_type ENUM('skincare', 'makeup', 'fragrance', 'body_hair') NOT NULL DEFAULT 'skincare',
+    product_type ENUM('skincare', 'makeup', 'fragrance', 'hair', 'body', 'tools') NOT NULL DEFAULT 'skincare',
     min_price DECIMAL(12,0) NOT NULL DEFAULT 0,
     description TEXT NULL,
     ingredients TEXT NULL,
@@ -138,11 +144,11 @@ CREATE TABLE products (
     is_hidden TINYINT(1) NOT NULL DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    CONSTRAINT fk_prod_subcat FOREIGN KEY (subcategory_id)
-        REFERENCES subcategories(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_prod_cat FOREIGN KEY (category_id)
+        REFERENCES categories(id) ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT fk_prod_brand FOREIGN KEY (brand_id)
         REFERENCES brands(id) ON DELETE RESTRICT ON UPDATE CASCADE,
-    INDEX idx_products_subcat_hidden (subcategory_id, is_hidden),
+    INDEX idx_products_cat_hidden (category_id, is_hidden),
     INDEX idx_products_brand_hidden (brand_id, is_hidden),
     INDEX idx_products_min_price (is_hidden, min_price),
     FULLTEXT INDEX ft_products_name (name)
@@ -184,16 +190,16 @@ CREATE TABLE product_images (
     INDEX idx_images_product_sort (product_id, is_primary, sort_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 12. Bảng nối N-N: Sản phẩm phù hợp với nhiều loại da
-CREATE TABLE product_skin_types (
+-- 12. Bảng nối N-N: Sản phẩm phù hợp với các tình trạng (Da/Tóc/Môi/Cơ thể)
+CREATE TABLE product_concerns (
     product_id INT NOT NULL,
-    skin_type_id INT NOT NULL,
-    PRIMARY KEY (product_id, skin_type_id),
-    CONSTRAINT fk_pst_product FOREIGN KEY (product_id)
+    concern_id INT NOT NULL,
+    PRIMARY KEY (product_id, concern_id),
+    CONSTRAINT fk_pc_product FOREIGN KEY (product_id)
         REFERENCES products(id) ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT fk_pst_skin_type FOREIGN KEY (skin_type_id)
-        REFERENCES skin_types(id) ON DELETE CASCADE ON UPDATE CASCADE,
-    INDEX idx_pst_skin_product (skin_type_id, product_id)
+    CONSTRAINT fk_pc_concern FOREIGN KEY (concern_id)
+        REFERENCES concerns(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    INDEX idx_pc_concern_product (concern_id, product_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 13. Thông số đặc thù Chăm sóc da (EER Subtype)
@@ -227,7 +233,26 @@ CREATE TABLE product_fragrance_specs (
         REFERENCES products(id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 16. Giỏ hàng lưu DB cho tài khoản đã đăng nhập
+-- 16. Thông số đặc thù Chăm sóc tóc (EER Subtype)
+CREATE TABLE product_hair_specs (
+    product_id INT PRIMARY KEY,
+    hair_type VARCHAR(120) NULL,
+    is_sulfate_free TINYINT(1) NOT NULL DEFAULT 0,
+    CONSTRAINT fk_hair_prod FOREIGN KEY (product_id)
+        REFERENCES products(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 17. Thông số đặc thù Dụng cụ & Thiết bị làm đẹp (EER Subtype)
+CREATE TABLE product_tool_specs (
+    product_id INT PRIMARY KEY,
+    material VARCHAR(120) NULL,
+    power_source VARCHAR(80) NULL,
+    warranty_months INT NULL,
+    CONSTRAINT fk_tool_prod FOREIGN KEY (product_id)
+        REFERENCES products(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 18. Giỏ hàng lưu DB cho tài khoản đã đăng nhập
 CREATE TABLE carts (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL UNIQUE,
@@ -235,7 +260,7 @@ CREATE TABLE carts (
         REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 17. Chi tiết giỏ hàng theo biến thể
+-- 19. Chi tiết giỏ hàng theo biến thể
 CREATE TABLE cart_items (
     cart_id INT NOT NULL,
     variant_id INT NOT NULL,
@@ -247,7 +272,7 @@ CREATE TABLE cart_items (
         REFERENCES product_variants(id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 18. Mã giảm giá
+-- 20. Mã giảm giá
 CREATE TABLE coupons (
     id INT AUTO_INCREMENT PRIMARY KEY,
     code VARCHAR(40) NOT NULL UNIQUE,
@@ -261,7 +286,7 @@ CREATE TABLE coupons (
     is_active TINYINT(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 19. Đơn hàng / Hoá đơn
+-- 21. Đơn hàng / Hoá đơn
 CREATE TABLE orders (
     id INT AUTO_INCREMENT PRIMARY KEY,
     order_code VARCHAR(30) NOT NULL UNIQUE,
@@ -291,7 +316,7 @@ CREATE TABLE orders (
     INDEX idx_orders_location (shipping_province, shipping_district)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 20. Chi tiết đơn hàng (Snapshot biến thể lúc mua)
+-- 22. Chi tiết đơn hàng (Snapshot biến thể lúc mua)
 CREATE TABLE order_items (
     id INT AUTO_INCREMENT PRIMARY KEY,
     order_id INT NOT NULL,
@@ -313,7 +338,7 @@ CREATE TABLE order_items (
     INDEX idx_order_items_variant (variant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 21. Lịch sử thay đổi trạng thái đơn hàng
+-- 23. Lịch sử thay đổi trạng thái đơn hàng
 CREATE TABLE order_status_history (
     id INT AUTO_INCREMENT PRIMARY KEY,
     order_id INT NOT NULL,
@@ -329,7 +354,7 @@ CREATE TABLE order_status_history (
     INDEX idx_osh_order_created (order_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 22. Nhật ký biến động tồn kho theo biến thể
+-- 24. Nhật ký biến động tồn kho theo biến thể
 CREATE TABLE inventory_logs (
     id INT AUTO_INCREMENT PRIMARY KEY,
     variant_id INT NOT NULL,
@@ -347,7 +372,7 @@ CREATE TABLE inventory_logs (
     INDEX idx_invlogs_variant_created (variant_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 23. Đánh giá sản phẩm (1 lần / order_item đã delivered)
+-- 25. Đánh giá sản phẩm (1 lần / order_item đã delivered)
 CREATE TABLE reviews (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,

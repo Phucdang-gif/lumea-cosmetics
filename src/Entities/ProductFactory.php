@@ -11,7 +11,7 @@ class ProductFactory
 {
     public static function fromRow(array $row): Product
     {
-        $type = (string) ($row['product_type'] ?? 'body_hair');
+        $type = (string) ($row['product_type'] ?? 'body');
         switch ($type) {
             case 'skincare':
                 return new SkincareProduct($row);
@@ -19,6 +19,10 @@ class ProductFactory
                 return new MakeupProduct($row);
             case 'fragrance':
                 return new FragranceProduct($row);
+            case 'hair':
+                return new HairProduct($row);
+            case 'tools':
+                return new ToolProduct($row);
             default:
                 return new Product($row);
         }

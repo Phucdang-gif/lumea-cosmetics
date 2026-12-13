@@ -1,18 +1,29 @@
 -- ============================================================
--- Lumea Cosmetics - Seed Sample Data
+-- Lumea Cosmetics - Seed Sample Data (3-Level Categories & Concerns)
 -- Mật khẩu mặc định của tất cả tài khoản mẫu: password
 -- ============================================================
 
 USE cosmetics_db;
 SET NAMES utf8mb4;
 
--- 1. Loại da chuẩn
-INSERT INTO skin_types (id, code, name) VALUES
-(1, 'oily', 'Da dầu'),
-(2, 'dry', 'Da khô'),
-(3, 'sensitive', 'Da nhạy cảm'),
-(4, 'combination', 'Da hỗn hợp'),
-(5, 'normal', 'Da thường');
+-- 1. Nhu cầu & Tình trạng (Da, Tóc, Môi, Cơ thể)
+INSERT INTO concerns (id, group_type, code, name) VALUES
+(1, 'skin', 'skin_oily', 'Da dầu / Lỗ chân lông to'),
+(2, 'skin', 'skin_dry', 'Da khô / Thiếu ẩm'),
+(3, 'skin', 'skin_sensitive', 'Da nhạy cảm / Dễ kích ứng'),
+(4, 'skin', 'skin_combination', 'Da hỗn hợp'),
+(5, 'skin', 'skin_normal', 'Da thường'),
+(6, 'skin', 'skin_acne', 'Da mụn'),
+(7, 'skin', 'skin_dark_spots', 'Thâm nám / Không đều màu'),
+(8, 'skin', 'skin_aging', 'Lão hoá / Nếp nhăn'),
+(9, 'hair', 'hair_oily', 'Tóc dầu / Bết dính'),
+(10, 'hair', 'hair_damaged', 'Tóc khô xơ / Hư tổn / Nhuộm'),
+(11, 'hair', 'hair_loss', 'Tóc rụng / Thưa mỏng'),
+(12, 'hair', 'hair_dandruff', 'Da đầu gàu'),
+(13, 'lip', 'lip_dry', 'Môi khô / Bong tróc'),
+(14, 'lip', 'lip_dark', 'Môi thâm sạm'),
+(15, 'body', 'body_dry', 'Da cơ thể khô'),
+(16, 'body', 'body_folliculitis', 'Mụn lưng / Viêm nang lông');
 
 -- 2. Người dùng (1 Admin + 6 Khách hàng)
 INSERT INTO users (id, username, email, password_hash, full_name, phone, role, status) VALUES
@@ -27,13 +38,16 @@ INSERT INTO users (id, username, email, password_hash, full_name, phone, role, s
 INSERT INTO admin_profiles (user_id, staff_code, department, admin_level) VALUES
 (1, 'ADM-001', 'Quản trị hệ thống', 'super_admin');
 
-INSERT INTO customer_profiles (user_id, skin_type_id, loyalty_points) VALUES
-(2, 1, 0),
-(3, 3, 0),
-(4, 4, 0),
-(5, 2, 0),
-(6, 1, 0),
-(7, 5, 0);
+INSERT INTO customer_profiles (user_id, loyalty_points) VALUES
+(2, 0), (3, 0), (4, 0), (5, 0), (6, 0), (7, 0);
+
+INSERT INTO customer_concerns (user_id, concern_id) VALUES
+(2, 1), (2, 6), (2, 11),
+(3, 3), (3, 13),
+(4, 4), (4, 12),
+(5, 2), (5, 15),
+(6, 1), (6, 7),
+(7, 5), (7, 13);
 
 INSERT INTO user_addresses (id, user_id, recipient_name, recipient_phone, address_detail, district, province, is_default) VALUES
 (1, 2, 'Nguyễn Ngọc Anh', '0908111222', '120 Nguyễn Trãi, Phường Bến Thành', 'Quận 1', 'TP. Hồ Chí Minh', 1),
@@ -44,28 +58,74 @@ INSERT INTO user_addresses (id, user_id, recipient_name, recipient_phone, addres
 (6, 6, 'Võ Thảo Vy', '0988222111', '312 Cách Mạng Tháng 8', 'Quận 3', 'TP. Hồ Chí Minh', 1),
 (7, 7, 'Đặng Bảo Trân', '0944666777', '55 Hoàng Diệu', 'Quận Phú Nhuận', 'TP. Hồ Chí Minh', 1);
 
--- 3. Danh mục 2 cấp
-INSERT INTO categories (id, name, slug, sort_order) VALUES
-(1, 'Chăm sóc da', 'cham-soc-da', 1),
-(2, 'Trang điểm', 'trang-diem', 2),
-(3, 'Chăm sóc cơ thể & Tóc', 'cham-soc-co-the-toc', 3),
-(4, 'Nước hoa', 'nuoc-hoa', 4);
+-- 3. Cây danh mục 3 tầng
+-- Tầng 1: Ngành hàng chính
+INSERT INTO categories (id, parent_id, level, name, slug, sort_order) VALUES
+(1, NULL, 1, 'Chăm sóc da mặt', 'cham-soc-da-mat', 1),
+(2, NULL, 1, 'Trang điểm', 'trang-diem', 2),
+(3, NULL, 1, 'Chăm sóc cơ thể', 'cham-soc-co-the', 3),
+(4, NULL, 1, 'Chăm sóc tóc', 'cham-soc-toc', 4),
+(5, NULL, 1, 'Nước hoa', 'nuoc-hoa', 5),
+(6, NULL, 1, 'Dụng cụ & Phụ kiện làm đẹp', 'dung-cu-phu-kien', 6);
 
-INSERT INTO subcategories (id, category_id, name, slug, sort_order) VALUES
-(1, 1, 'Sữa rửa mặt', 'sua-rua-mat', 1),
-(2, 1, 'Nước hoa hồng (Toner)', 'toner', 2),
-(3, 1, 'Tinh chất (Serum)', 'serum', 3),
-(4, 1, 'Kem dưỡng ẩm', 'kem-duong-am', 4),
-(5, 1, 'Kem chống nắng', 'kem-chong-nang', 5),
-(6, 2, 'Son môi', 'son-moi', 1),
-(7, 2, 'Kem nền & Cushion', 'kem-nen-cushion', 2),
-(8, 2, 'Phấn phủ & Má hồng', 'phan-phu-ma-hong', 3),
-(9, 2, 'Kẻ mắt & Mascara', 'ke-mat-mascara', 4),
-(10, 3, 'Dầu gội & Dầu xả', 'dau-goi-dau-xa', 1),
-(11, 3, 'Sữa tắm & Dưỡng thể', 'sua-tam-duong-the', 2),
-(12, 3, 'Tẩy tế bào chết', 'tay-te-bao-chet', 3),
-(13, 4, 'Nước hoa nữ', 'nuoc-hoa-nu', 1),
-(14, 4, 'Nước hoa nam & Unisex', 'nuoc-hoa-nam-unisex', 2);
+-- Tầng 2: Nhóm công dụng / Vị trí
+INSERT INTO categories (id, parent_id, level, name, slug, sort_order) VALUES
+(10, 1, 2, 'Làm sạch da', 'lam-sach-da', 1),
+(11, 1, 2, 'Cân bằng & Dưỡng chuyên sâu', 'can-bang-duong-chuyen-sau', 2),
+(12, 1, 2, 'Dưỡng ẩm & Đặc trị', 'duong-am-dac-tri', 3),
+(13, 1, 2, 'Bảo vệ da', 'bao-ve-da', 4),
+(14, 2, 2, 'Trang điểm mặt', 'trang-diem-mat', 1),
+(15, 2, 2, 'Trang điểm mắt', 'trang-diem-mat-eye', 2),
+(16, 2, 2, 'Trang điểm môi', 'trang-diem-moi', 3),
+(17, 3, 2, 'Làm sạch cơ thể', 'lam-sach-co-the', 1),
+(18, 3, 2, 'Dưỡng thể & Khử mùi', 'duong-the-khu-mui', 2),
+(19, 4, 2, 'Làm sạch tóc & Da đầu', 'lam-sach-toc-da-dau', 1),
+(20, 4, 2, 'Dưỡng & Phục hồi tóc', 'duong-phuc-hoi-toc', 2),
+(21, 5, 2, 'Nước hoa', 'nuoc-hoa-chinh', 1),
+(22, 5, 2, 'Xịt thơm', 'xit-thom', 2),
+(23, 6, 2, 'Phụ kiện chăm sóc da', 'phu-kien-cham-soc-da', 1),
+(24, 6, 2, 'Dụng cụ trang điểm', 'dung-cu-trang-diem', 2);
+
+-- Tầng 3: Loại sản phẩm cụ thể (Leaf)
+INSERT INTO categories (id, parent_id, level, name, slug, sort_order) VALUES
+(101, 10, 3, 'Nước / Dầu tẩy trang', 'nuoc-dau-tay-trang', 1),
+(102, 10, 3, 'Sữa rửa mặt', 'sua-rua-mat', 2),
+(103, 10, 3, 'Tẩy tế bào chết da mặt', 'tay-te-bao-chet-mat', 3),
+(104, 11, 3, 'Toner / Nước hoa hồng', 'toner', 1),
+(105, 11, 3, 'Serum / Tinh chất', 'serum', 2),
+(106, 11, 3, 'Mặt nạ', 'mat-na', 3),
+(107, 11, 3, 'Xịt khoáng', 'xit-khoang', 4),
+(108, 12, 3, 'Kem / Gel dưỡng ẩm', 'kem-gel-duong-am', 1),
+(109, 12, 3, 'Kem dưỡng mắt', 'kem-duong-mat', 2),
+(110, 12, 3, 'Đặc trị mụn / Thâm nám', 'dac-tri-mun-tham', 3),
+(111, 13, 3, 'Kem / Sữa chống nắng mặt', 'kem-chong-nang-mat', 1),
+(112, 14, 3, 'Kem lót & Kem nền', 'kem-lot-kem-nen', 1),
+(113, 14, 3, 'Phấn nước (Cushion)', 'phan-nuoc-cushion', 2),
+(114, 14, 3, 'Che khuyết điểm', 'che-khuyet-diem', 3),
+(115, 14, 3, 'Phấn phủ & Má hồng', 'phan-phu-ma-hong', 4),
+(116, 15, 3, 'Kẻ mày & Kẻ mắt', 'ke-may-ke-mat', 1),
+(117, 15, 3, 'Phấn mắt', 'phan-mat', 2),
+(118, 15, 3, 'Mascara', 'mascara', 3),
+(119, 16, 3, 'Son thỏi', 'son-thoi', 1),
+(120, 16, 3, 'Son kem lì / Son tint', 'son-kem-li-tint', 2),
+(121, 16, 3, 'Son dưỡng & Son bóng', 'son-duong-son-bong', 3),
+(122, 17, 3, 'Sữa tắm', 'sua-tam', 1),
+(123, 17, 3, 'Tẩy tế bào chết cơ thể', 'tay-te-bao-chet-co-the', 2),
+(124, 18, 3, 'Sữa / Kem dưỡng thể', 'sua-kem-duong-the', 1),
+(125, 18, 3, 'Lăn / Xịt khử mùi', 'lan-xit-khu-mui', 2),
+(126, 19, 3, 'Dầu gội', 'dau-goi', 1),
+(127, 19, 3, 'Dầu xả', 'dau-xa', 2),
+(128, 19, 3, 'Tẩy tế bào chết da đầu', 'tay-te-bao-chet-da-dau', 3),
+(129, 20, 3, 'Kem ủ / Mặt nạ tóc', 'kem-u-mat-na-toc', 1),
+(130, 20, 3, 'Tinh chất / Dầu dưỡng tóc', 'tinh-chat-dau-duong-toc', 2),
+(131, 21, 3, 'Nước hoa nữ', 'nuoc-hoa-nu', 1),
+(132, 21, 3, 'Nước hoa nam', 'nuoc-hoa-nam', 2),
+(133, 21, 3, 'Nước hoa Unisex', 'nuoc-hoa-unisex', 3),
+(134, 22, 3, 'Xịt thơm toàn thân (Body Mist)', 'body-mist', 1),
+(135, 23, 3, 'Bông tẩy trang', 'bong-tay-trang', 1),
+(136, 23, 3, 'Máy rửa mặt', 'may-rua-mat', 2),
+(137, 24, 3, 'Cọ trang điểm', 'co-trang-diem', 1),
+(138, 24, 3, 'Bông / Mút tán nền', 'bong-mut-tan-nen', 2);
 
 -- 4. Thương hiệu
 INSERT INTO brands (id, name, slug, logo) VALUES
@@ -78,21 +138,23 @@ INSERT INTO brands (id, name, slug, logo) VALUES
 (7, 'Laneige', 'laneige', NULL),
 (8, 'Cocoon', 'cocoon', NULL),
 (9, 'Dior', 'dior', NULL),
-(10, 'Chanel', 'chanel', NULL);
+(10, 'Chanel', 'chanel', NULL),
+(11, 'Halio', 'halio', NULL);
 
--- 5. Sản phẩm (min_price = MIN(COALESCE(sale_price, price)) của variant active)
-INSERT INTO products (id, subcategory_id, brand_id, name, product_type, min_price, description, ingredients, origin_country, pao_months, is_hidden) VALUES
-(1, 1, 1, 'Gel Rửa Mặt Dịu Nhẹ Effaclar Purifying', 'skincare', 395000, 'Gel rửa mặt làm sạch sâu dịu nhẹ dành cho da dầu mụn và nhạy cảm, độ pH 5.5 cân bằng ẩm tự nhiên.', 'Aqua, Sodium Laureth Sulfate, Zinc PCA, Citric Acid', 'Pháp', 12, 0),
-(2, 2, 2, 'Nước Cân Bằng Rau Má Centella Soothing Toner', 'skincare', 290000, 'Chiết xuất rau má Madagascar kết hợp PHA giúp làm dịu vùng da kích ứng và cân bằng độ ẩm.', 'Centella Asiatica Extract, Gluconolactone (PHA), Niacinamide', 'Hàn Quốc', 12, 0),
-(3, 3, 3, 'Tinh Chất Sáng Da Niacinamide 10% + Zinc 1%', 'skincare', 245000, 'Hỗ trợ kiểm soát dầu thừa, làm mờ vết thâm sau mụn và cải thiện kết cấu bề mặt da.', 'Aqua, Niacinamide, Pentylene Glycol, Zinc PCA', 'Canada', 12, 0),
-(4, 4, 4, 'Kem Dưỡng Ẩm Chuyên Sâu Ceramide Cream', 'skincare', 430000, 'Bổ sung 3 loại Ceramide thiết yếu và công nghệ MVE giữ ẩm suốt 24 giờ.', 'Aqua, Glycerin, Ceramide NP, Ceramide AP, Ceramide EOP, Hyaluronic Acid', 'Mỹ', 12, 0),
-(5, 5, 5, 'Sữa Chống Nắng Perfect UV Sunscreen Mild Milk', 'skincare', 540000, 'Chống nắng phổ rộng kiềm dầu nhẹ mặt, phù hợp cả làn da nhạy cảm.', 'Zinc Oxide, Titanium Dioxide, Ethylhexyl Triazone, Glycerin', 'Nhật Bản', 12, 0),
-(6, 6, 6, 'Son Kem Lì Velvet Lip Tint', 'makeup', 295000, 'Chất son kem lì mịn như nhung, lên màu chuẩn và không gây khô môi.', 'Dimethicone, Cyclopentasiloxane, Polyglyceryl-2 Triisostearate', 'Hàn Quốc', 12, 0),
-(7, 7, 7, 'Phấn Nước Neo Cushion Matte', 'makeup', 690000, 'Che phủ mỏng nhẹ tự nhiên, kiềm dầu bền màu lên đến 24 giờ.', 'Aqua, Titanium Dioxide, Niacinamide, Panthenol', 'Hàn Quốc', 12, 0),
-(8, 10, 8, 'Nước Dưỡng Tóc Tinh Dầu Bưởi Pomelo Hair Tonic', 'body_hair', 165000, 'Tinh dầu vỏ bưởi Việt Nam kết hợp Vitamin B5 giúp giảm gãy rụng và nuôi dưỡng chân tóc.', 'Citrus Grandis Peel Oil, Xylishine, Panthenol (B5)', 'Việt Nam', 12, 0),
-(9, 12, 8, 'Tẩy Da Chết Cơ Thể Cà Phê Đắk Lắk', 'body_hair', 125000, 'Hạt cà phê Đắk Lắk xay mịn cùng bơ ca cao Tiền Giang giúp làm sạch tế bào chết và mịn da.', 'Coffea Arabica Seed Powder, Theobroma Cacao Seed Butter', 'Việt Nam', 6, 0),
-(10, 13, 9, 'Nước Hoa Nữ Miss Dior Blooming Bouquet', 'fragrance', 2450000, 'Hương hoa mẫu đơn và hoa hồng Damascus tươi mát, thanh lịch và nữ tính.', 'Alcohol, Parfum, Aqua, Limonene, Linalool', 'Pháp', 36, 0),
-(11, 14, 10, 'Nước Hoa Nam Bleu de Chanel Eau de Parfum', 'fragrance', 3150000, 'Hương gỗ thơm lịch lãm kết hợp cam chanh tươi mát và gỗ đàn hương ấm áp.', 'Alcohol, Parfum, Aqua, Limonene, Citronellol', 'Pháp', 36, 0);
+-- 5. Sản phẩm (category_id trỏ về Level 3, bao phủ đủ 6 product_type)
+INSERT INTO products (id, category_id, brand_id, name, product_type, min_price, description, ingredients, origin_country, pao_months, is_hidden) VALUES
+(1, 102, 1, 'Gel Rửa Mặt Dịu Nhẹ Effaclar Purifying', 'skincare', 395000, 'Gel rửa mặt làm sạch sâu dịu nhẹ dành cho da dầu mụn và nhạy cảm, độ pH 5.5 cân bằng ẩm tự nhiên.', 'Aqua, Sodium Laureth Sulfate, Zinc PCA, Citric Acid', 'Pháp', 12, 0),
+(2, 104, 2, 'Nước Cân Bằng Rau Má Centella Soothing Toner', 'skincare', 290000, 'Chiết xuất rau má Madagascar kết hợp PHA giúp làm dịu vùng da kích ứng và cân bằng độ ẩm.', 'Centella Asiatica Extract, Gluconolactone (PHA), Niacinamide', 'Hàn Quốc', 12, 0),
+(3, 105, 3, 'Tinh Chất Sáng Da Niacinamide 10% + Zinc 1%', 'skincare', 245000, 'Hỗ trợ kiểm soát dầu thừa, làm mờ vết thâm sau mụn và cải thiện kết cấu bề mặt da.', 'Aqua, Niacinamide, Pentylene Glycol, Zinc PCA', 'Canada', 12, 0),
+(4, 108, 4, 'Kem Dưỡng Ẩm Chuyên Sâu Ceramide Cream', 'skincare', 430000, 'Bổ sung 3 loại Ceramide thiết yếu và công nghệ MVE giữ ẩm suốt 24 giờ.', 'Aqua, Glycerin, Ceramide NP, Ceramide AP, Ceramide EOP, Hyaluronic Acid', 'Mỹ', 12, 0),
+(5, 111, 5, 'Sữa Chống Nắng Perfect UV Sunscreen Mild Milk', 'skincare', 540000, 'Chống nắng phổ rộng kiềm dầu nhẹ mặt, phù hợp cả làn da nhạy cảm.', 'Zinc Oxide, Titanium Dioxide, Ethylhexyl Triazone, Glycerin', 'Nhật Bản', 12, 0),
+(6, 120, 6, 'Son Kem Lì Velvet Lip Tint', 'makeup', 295000, 'Chất son kem lì mịn như nhung, lên màu chuẩn và không gây khô môi.', 'Dimethicone, Cyclopentasiloxane, Polyglyceryl-2 Triisostearate', 'Hàn Quốc', 12, 0),
+(7, 113, 7, 'Phấn Nước Neo Cushion Matte', 'makeup', 690000, 'Che phủ mỏng nhẹ tự nhiên, kiềm dầu bền màu lên đến 24 giờ.', 'Aqua, Titanium Dioxide, Niacinamide, Panthenol', 'Hàn Quốc', 12, 0),
+(8, 130, 8, 'Nước Dưỡng Tóc Tinh Dầu Bưởi Pomelo Hair Tonic', 'hair', 165000, 'Tinh dầu vỏ bưởi Việt Nam kết hợp Vitamin B5 giúp giảm gãy rụng và nuôi dưỡng chân tóc.', 'Citrus Grandis Peel Oil, Xylishine, Panthenol (B5)', 'Việt Nam', 12, 0),
+(9, 123, 8, 'Tẩy Da Chết Cơ Thể Cà Phê Đắk Lắk', 'body', 125000, 'Hạt cà phê Đắk Lắk xay mịn cùng bơ ca cao Tiền Giang giúp làm sạch tế bào chết và mịn da.', 'Coffea Arabica Seed Powder, Theobroma Cacao Seed Butter', 'Việt Nam', 6, 0),
+(10, 131, 9, 'Nước Hoa Nữ Miss Dior Blooming Bouquet', 'fragrance', 2450000, 'Hương hoa mẫu đơn và hoa hồng Damascus tươi mát, thanh lịch và nữ tính.', 'Alcohol, Parfum, Aqua, Limonene, Linalool', 'Pháp', 36, 0),
+(11, 132, 10, 'Nước Hoa Nam Bleu de Chanel Eau de Parfum', 'fragrance', 3150000, 'Hương gỗ thơm lịch lãm kết hợp cam chanh tươi mát và gỗ đàn hương ấm áp.', 'Alcohol, Parfum, Aqua, Limonene, Citronellol', 'Pháp', 36, 0),
+(12, 136, 11, 'Máy Rửa Mặt Sóng Âm Halio Facial Cleansing', 'tools', 650000, 'Công nghệ rung sóng âm Sonic Wave làm sạch sâu lỗ chân lông mà không gây tổn thương da.', NULL, 'Mỹ', NULL, 0);
 
 -- 6. Biến thể sản phẩm (PRODUCT_VARIANTS)
 INSERT INTO product_variants (id, product_id, sku, variant_name, shade_name, shade_hex, volume, price, sale_price, stock, batch_no, expiry_date, is_active) VALUES
@@ -112,9 +174,11 @@ INSERT INTO product_variants (id, product_id, sku, variant_name, shade_name, sha
 (14, 10, 'DIOR-MBB-50', 'Chai 50ml', NULL, NULL, '50ml', 2450000, NULL, 12, 'FR2501', '2029-01-01', 1),
 (15, 10, 'DIOR-MBB-100', 'Chai 100ml', NULL, NULL, '100ml', 3550000, NULL, 8, 'FR2502', '2029-01-01', 1),
 (16, 11, 'CHN-BDC-50', 'Chai 50ml', NULL, NULL, '50ml', 3150000, NULL, 10, 'FR2505', '2029-03-01', 1),
-(17, 11, 'CHN-BDC-100', 'Chai 100ml', NULL, NULL, '100ml', 4250000, NULL, 7, 'FR2506', '2029-03-01', 1);
+(17, 11, 'CHN-BDC-100', 'Chai 100ml', NULL, NULL, '100ml', 4250000, NULL, 7, 'FR2506', '2029-03-01', 1),
+(18, 12, 'HALIO-PINK', 'Màu Baby Pink', 'Baby Pink', '#F4B6C2', NULL, 790000, 650000, 15, 'HL2601', NULL, 1),
+(19, 12, 'HALIO-MINT', 'Màu Sky Blue', 'Sky Blue', '#9DD9F3', NULL, 790000, 650000, 12, 'HL2602', NULL, 1);
 
--- 7. Ảnh sản phẩm (lưu đường dẫn tương đối để gắn vào UI khi code feature/catalog)
+-- 7. Ảnh sản phẩm
 INSERT INTO product_images (id, product_id, variant_id, image_path, sort_order, is_primary) VALUES
 (1, 1, NULL, 'uploads/products/prod_cleanser.svg', 1, 1),
 (2, 2, NULL, 'uploads/products/prod_toner.svg', 1, 1),
@@ -127,19 +191,23 @@ INSERT INTO product_images (id, product_id, variant_id, image_path, sort_order, 
 (9, 8, NULL, 'uploads/products/prod_hair.svg', 1, 1),
 (10, 9, NULL, 'uploads/products/prod_cream.svg', 1, 1),
 (11, 10, NULL, 'uploads/products/prod_perfume.svg', 1, 1),
-(12, 11, NULL, 'uploads/products/prod_perfume.svg', 1, 1);
+(12, 11, NULL, 'uploads/products/prod_perfume.svg', 1, 1),
+(13, 12, 18, 'uploads/products/prod_cleanser.svg', 1, 1);
 
--- 8. Quan hệ N-N Sản phẩm - Loại da
-INSERT INTO product_skin_types (product_id, skin_type_id) VALUES
-(1, 1), (1, 3), (1, 4),
+-- 8. Quan hệ N-N Sản phẩm - Tình trạng (CONCERNS)
+INSERT INTO product_concerns (product_id, concern_id) VALUES
+(1, 1), (1, 3), (1, 4), (1, 6),
 (2, 1), (2, 2), (2, 3), (2, 4), (2, 5),
-(3, 1), (3, 4), (3, 5),
+(3, 1), (3, 4), (3, 6), (3, 7),
 (4, 2), (4, 3), (4, 5),
 (5, 1), (5, 3), (5, 4),
+(6, 13),
 (7, 1), (7, 4),
-(9, 1), (9, 2), (9, 4), (9, 5);
+(8, 10), (8, 11),
+(9, 15), (9, 16),
+(12, 1), (12, 6);
 
--- 9. Bảng EER Subtypes cho từng product_type
+-- 9. Bảng EER Subtypes cho các product_type
 INSERT INTO product_skincare_specs (product_id, key_ingredients, spf_rating, usage_time) VALUES
 (1, 'Zinc PCA, Nước khoáng La Roche-Posay', NULL, 'Sáng & Tối'),
 (2, 'Rau má Madagascar 84%, PHA', NULL, 'Sáng & Tối'),
@@ -155,12 +223,18 @@ INSERT INTO product_fragrance_specs (product_id, concentration, top_notes, heart
 (10, 'EDT', 'Cam Bergamot Sicily', 'Hoa mẫu đơn, Hoa hồng Damascus', 'Xạ hương trắng', 'female'),
 (11, 'EDP', 'Bưởi, Chanh vàng, Bạc hà', 'Gừng, Nhục đậu khấu, Hoa nhài', 'Gỗ đàn hương, Tuyết tùng, Hổ phách', 'male');
 
+INSERT INTO product_hair_specs (product_id, hair_type, is_sulfate_free) VALUES
+(8, 'Tóc yếu, dễ gãy rụng', 1);
+
+INSERT INTO product_tool_specs (product_id, material, power_source, warranty_months) VALUES
+(12, 'Silicone kháng khuẩn cao cấp', 'Pin sạc USB', 12);
+
 -- 10. Mã giảm giá mẫu
 INSERT INTO coupons (id, code, discount_type, discount_value, min_order_amount, max_uses, used_count, starts_at, expires_at, is_active) VALUES
 (1, 'LUMEA10', 'percent', 10.00, 300000, 100, 1, '2026-01-01 00:00:00', '2027-12-31 23:59:59', 1),
 (2, 'FREESHIP30', 'fixed', 30000.00, 250000, 200, 0, '2026-01-01 00:00:00', '2027-12-31 23:59:59', 1);
 
--- 11. Đơn hàng mẫu (phục vụ kiểm thử lọc đơn & thống kê Top 5 khách hàng)
+-- 11. Đơn hàng mẫu
 INSERT INTO orders (id, order_code, user_id, coupon_id, recipient_name, recipient_phone, shipping_address, shipping_district, shipping_province, payment_method, payment_status, order_status, subtotal_amount, shipping_fee, discount_amount, total_amount, note, created_at) VALUES
 (1, 'ORD20261201001', 2, 1, 'Nguyễn Ngọc Anh', '0908111222', '120 Nguyễn Trãi, Phường Bến Thành', 'Quận 1', 'TP. Hồ Chí Minh', 'online', 'paid', 'delivered', 2745000, 0, 274500, 2470500, 'Giao giờ hành chính', DATE_SUB(NOW(), INTERVAL 10 DAY)),
 (2, 'ORD20261203002', 4, NULL, 'Lê Hoàng Nam', '0933555666', '88 Cầu Giấy', 'Quận Cầu Giấy', 'Hà Nội', 'cod', 'paid', 'delivered', 3150000, 0, 0, 3150000, NULL, DATE_SUB(NOW(), INTERVAL 8 DAY)),

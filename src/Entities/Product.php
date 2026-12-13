@@ -6,14 +6,14 @@ namespace App\Entities;
 
 /**
  * Lớp cơ sở Sản phẩm mỹ phẩm (EER Supertype, bảng products).
- * Dùng trực tiếp cho nhóm body_hair (Partial specialization).
+ * Dùng trực tiếp cho nhóm body (Partial specialization).
  */
 class Product
 {
     /** @var int */
     protected $id;
     /** @var int */
-    protected $subcategoryId;
+    protected $categoryId;
     /** @var int */
     protected $brandId;
     /** @var string */
@@ -39,12 +39,12 @@ class Product
     /** @var ProductImage[] */
     protected $images = [];
     /** @var array */
-    protected $skinTypes = [];
+    protected $concerns = [];
 
     public function __construct(array $data)
     {
         $this->id            = (int) ($data['id'] ?? 0);
-        $this->subcategoryId = (int) ($data['subcategory_id'] ?? 0);
+        $this->categoryId    = (int) ($data['category_id'] ?? 0);
         $this->brandId       = (int) ($data['brand_id'] ?? 0);
         $this->brandName     = (string) ($data['brand_name'] ?? '');
         $this->name          = (string) ($data['name'] ?? '');
@@ -58,7 +58,7 @@ class Product
     }
 
     public function getId(): int { return $this->id; }
-    public function getSubcategoryId(): int { return $this->subcategoryId; }
+    public function getCategoryId(): int { return $this->categoryId; }
     public function getBrandId(): int { return $this->brandId; }
     public function getBrandName(): string { return $this->brandName; }
     public function getName(): string { return $this->name; }
@@ -80,8 +80,8 @@ class Product
     /** @return ProductImage[] */
     public function getImages(): array { return $this->images; }
 
-    public function setSkinTypes(array $skinTypes): void { $this->skinTypes = $skinTypes; }
-    public function getSkinTypes(): array { return $this->skinTypes; }
+    public function setConcerns(array $concerns): void { $this->concerns = $concerns; }
+    public function getConcerns(): array { return $this->concerns; }
 
     /** @return ProductVariant[] */
     public function getActiveVariants(): array
