@@ -1,0 +1,28 @@
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Uploaded user media (keep folder & sample SVG assets)
+uploads/products/*
+!uploads/products/.gitkeep
+!uploads/products/*.svg
+
+# Logs & temporary files
+*.log
+logs/
+tmp/
+cache/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Optional package folders
+vendor/
+node_modules/

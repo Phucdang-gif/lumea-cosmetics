@@ -1,0 +1,15 @@
+# Bảo mật & Cấu hình Apache (XAMPP / Production)
+Options -Indexes
+AddDefaultCharset UTF-8
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Chặn truy cập trực tiếp vào các thư mục nội bộ & file cấu hình
+    RewriteRule ^(\.git|config|src|database)(/|$) - [F,L,NC]
+    RewriteRule ^\.env(\.example)?$ - [F,L,NC]
+</IfModule>
+
+<FilesMatch "^\.(env|gitignore|htaccess)">
+    Require all denied
+</FilesMatch>
