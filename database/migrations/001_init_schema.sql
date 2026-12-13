@@ -39,6 +39,10 @@ DROP TABLE IF EXISTS admin_profiles;
 DROP TABLE IF EXISTS customer_profiles;
 DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS concerns;
+-- Dọn các bảng từ phiên bản thiết kế cũ (nếu có)
+DROP TABLE IF EXISTS subcategories;
+DROP TABLE IF EXISTS product_skin_types;
+DROP TABLE IF EXISTS skin_types;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
