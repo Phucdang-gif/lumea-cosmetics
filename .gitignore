@@ -3,10 +3,11 @@
 .env.local
 .env.*.local
 
-# Uploaded user media (keep folder & sample SVG assets)
+# Uploaded user media (keep folder & sample product assets)
 uploads/products/*
 !uploads/products/.gitkeep
 !uploads/products/*.svg
+!uploads/products/*.jpg
 
 # Logs & temporary files
 *.log

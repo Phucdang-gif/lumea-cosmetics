@@ -319,17 +319,7 @@ class CatalogService
         $stmt->execute($params);
         $items = $stmt->fetchAll();
 
-        foreach ($items as &$item) {
-            $item['id']                 = (int) $item['id'];
-            $item['min_price']          = (float) $item['min_price'];
-            $item['original_min_price'] = $item['original_min_price'] !== null ? (float) $item['original_min_price'] : $item['min_price'];
-            $item['rating_avg']         = (float) $item['rating_avg'];
-            $item['review_count']       = (int) $item['review_count'];
-            $item['sold_count']         = (int) $item['sold_count'];
-            $item['total_stock']        = (int) $item['total_stock'];
-            $item['has_sale']           = $item['original_min_price'] > $item['min_price'];
-        }
-        unset($item);
+        $items = $this->attachCardMeta($items);
 
         return [
             'items'       => $items,
@@ -423,7 +413,7 @@ class CatalogService
         $cStmt->execute([$productId]);
         $product->setConcerns($cStmt->fetchAll());
 
-        // Reviews
+        // Reviews & rating breakdown (5 -> 1)
         $rStmt = $this->pdo->prepare(
             'SELECT r.id, r.rating, r.comment, r.created_at, u.full_name
              FROM reviews r
@@ -435,10 +425,23 @@ class CatalogService
         $rStmt->execute([$productId]);
         $reviews = $rStmt->fetchAll();
 
+        $ratingBreakdown = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+        $rbStmt = $this->pdo->prepare(
+            'SELECT rating, COUNT(*) AS cnt FROM reviews WHERE product_id = ? GROUP BY rating'
+        );
+        $rbStmt->execute([$productId]);
+        foreach ($rbStmt->fetchAll() as $rb) {
+            $star = (int) $rb['rating'];
+            if (isset($ratingBreakdown[$star])) {
+                $ratingBreakdown[$star] = (int) $rb['cnt'];
+            }
+        }
+
         // Related products (cùng product_type, trừ sản phẩm hiện tại)
         $relSql = 'SELECT
                         p.id, p.name, p.product_type, p.min_price, p.rating_avg, p.review_count, p.sold_count,
                         b.name AS brand_name,
+                        c.name AS category_name,
                         (
                             SELECT pi.image_path FROM product_images pi
                             WHERE pi.product_id = p.id
@@ -447,33 +450,93 @@ class CatalogService
                         (
                             SELECT MIN(pv.price) FROM product_variants pv
                             WHERE pv.product_id = p.id AND pv.is_active = 1
-                        ) AS original_min_price
+                        ) AS original_min_price,
+                        (
+                            SELECT COALESCE(SUM(pv.stock), 0) FROM product_variants pv
+                            WHERE pv.product_id = p.id AND pv.is_active = 1
+                        ) AS total_stock
                    FROM products p
                    INNER JOIN brands b ON b.id = p.brand_id
+                   INNER JOIN categories c ON c.id = p.category_id
                    WHERE p.is_hidden = 0 AND p.product_type = ? AND p.id != ?
                    ORDER BY (p.category_id = ?) DESC, p.sold_count DESC, p.id DESC
                    LIMIT 4';
         $relStmt = $this->pdo->prepare($relSql);
         $relStmt->execute([$product->getProductType(), $productId, $product->getCategoryId()]);
-        $related = $relStmt->fetchAll();
-
-        foreach ($related as &$rel) {
-            $rel['id']                 = (int) $rel['id'];
-            $rel['min_price']          = (float) $rel['min_price'];
-            $rel['original_min_price'] = $rel['original_min_price'] !== null ? (float) $rel['original_min_price'] : $rel['min_price'];
-            $rel['rating_avg']         = (float) $rel['rating_avg'];
-            $rel['review_count']       = (int) $rel['review_count'];
-            $rel['sold_count']         = (int) $rel['sold_count'];
-            $rel['has_sale']           = $rel['original_min_price'] > $rel['min_price'];
-        }
-        unset($rel);
+        $related = $this->attachCardMeta($relStmt->fetchAll());
 
         return [
             'product'             => $product,
             'category_breadcrumb' => $this->getCategoryBreadcrumb($product->getCategoryId()),
             'reviews'             => $reviews,
+            'rating_breakdown'    => $ratingBreakdown,
             'related'             => $related,
         ];
+    }
+
+    /**
+     * Chuẩn hoá dữ liệu thẻ sản phẩm & gắn danh sách màu swatch biến thể (1 query batch).
+     *
+     * @param array<int, array<string, mixed>> $items
+     * @return array<int, array<string, mixed>>
+     */
+    private function attachCardMeta(array $items): array
+    {
+        if (empty($items)) {
+            return [];
+        }
+
+        $productIds = [];
+        foreach ($items as &$item) {
+            $id = (int) $item['id'];
+            $productIds[]               = $id;
+            $item['id']                 = $id;
+            $item['min_price']          = (float) $item['min_price'];
+            $item['original_min_price'] = $item['original_min_price'] !== null ? (float) $item['original_min_price'] : $item['min_price'];
+            $item['rating_avg']         = (float) $item['rating_avg'];
+            $item['review_count']       = (int) $item['review_count'];
+            $item['sold_count']         = (int) $item['sold_count'];
+            $item['total_stock']        = isset($item['total_stock']) ? (int) $item['total_stock'] : 1;
+            $item['has_sale']           = $item['original_min_price'] > $item['min_price'];
+            $item['shades']             = [];
+            $item['variant_count']      = 0;
+        }
+        unset($item);
+
+        $placeholders = implode(',', array_fill(0, count($productIds), '?'));
+        $vStmt = $this->pdo->prepare(
+            "SELECT product_id, variant_name, shade_name, shade_hex
+             FROM product_variants
+             WHERE product_id IN ($placeholders) AND is_active = 1
+             ORDER BY id ASC"
+        );
+        $vStmt->execute($productIds);
+
+        $byProduct = [];
+        foreach ($vStmt->fetchAll() as $v) {
+            $pid = (int) $v['product_id'];
+            if (!isset($byProduct[$pid])) {
+                $byProduct[$pid] = ['count' => 0, 'shades' => []];
+            }
+            $byProduct[$pid]['count']++;
+            if (!empty($v['shade_hex'])) {
+                $byProduct[$pid]['shades'][] = [
+                    'name' => (string) ($v['shade_name'] ?: $v['variant_name']),
+                    'hex'  => (string) $v['shade_hex'],
+                ];
+            }
+        }
+
+        foreach ($items as &$item) {
+            $pid = $item['id'];
+            if (isset($byProduct[$pid])) {
+                $item['variant_count'] = $byProduct[$pid]['count'];
+                $item['shades']        = $byProduct[$pid]['shades'];
+            }
+        }
+        unset($item);
+
+        return $items;
     }
 
     /**

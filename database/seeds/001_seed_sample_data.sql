@@ -184,19 +184,19 @@ INSERT INTO product_variants (id, product_id, sku, variant_name, shade_name, sha
 
 -- 7. Ảnh sản phẩm
 INSERT INTO product_images (id, product_id, variant_id, image_path, sort_order, is_primary) VALUES
-(1, 1, NULL, 'uploads/products/prod_cleanser.svg', 1, 1),
-(2, 2, NULL, 'uploads/products/prod_toner.svg', 1, 1),
-(3, 3, NULL, 'uploads/products/prod_serum.svg', 1, 1),
-(4, 4, NULL, 'uploads/products/prod_cream.svg', 1, 1),
-(5, 5, NULL, 'uploads/products/prod_sunscreen.svg', 1, 1),
-(6, 6, 7, 'uploads/products/prod_lipstick.svg', 1, 1),
-(7, 6, 8, 'uploads/products/prod_lipstick.svg', 2, 0),
-(8, 7, 10, 'uploads/products/prod_cushion.svg', 1, 1),
-(9, 8, NULL, 'uploads/products/prod_hair.svg', 1, 1),
-(10, 9, NULL, 'uploads/products/prod_cream.svg', 1, 1),
-(11, 10, NULL, 'uploads/products/prod_perfume.svg', 1, 1),
-(12, 11, NULL, 'uploads/products/prod_perfume.svg', 1, 1),
-(13, 12, 18, 'uploads/products/prod_cleanser.svg', 1, 1);
+(1, 1, NULL, 'uploads/products/prod_cleanser.jpg', 1, 1),
+(2, 2, NULL, 'uploads/products/prod_toner.jpg', 1, 1),
+(3, 3, NULL, 'uploads/products/prod_serum.jpg', 1, 1),
+(4, 4, NULL, 'uploads/products/prod_cream.jpg', 1, 1),
+(5, 5, NULL, 'uploads/products/prod_sunscreen.jpg', 1, 1),
+(6, 6, 7, 'uploads/products/prod_lipstick.jpg', 1, 1),
+(7, 6, 8, 'uploads/products/prod_lipstick.jpg', 2, 0),
+(8, 7, 10, 'uploads/products/prod_cushion.jpg', 1, 1),
+(9, 8, NULL, 'uploads/products/prod_hair.jpg', 1, 1),
+(10, 9, NULL, 'uploads/products/prod_cream.jpg', 1, 1),
+(11, 10, NULL, 'uploads/products/prod_perfume.jpg', 1, 1),
+(12, 11, NULL, 'uploads/products/prod_perfume.jpg', 1, 1),
+(13, 12, 18, 'uploads/products/prod_cleanser.jpg', 1, 1);
 
 -- 8. Quan hệ N-N Sản phẩm - Tình trạng (CONCERNS)
 INSERT INTO product_concerns (product_id, concern_id) VALUES

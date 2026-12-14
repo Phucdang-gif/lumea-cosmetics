@@ -35,17 +35,18 @@ if ($detail === null) {
     exit;
 }
 
-$product    = $detail['product'];
-$breadcrumb = $detail['category_breadcrumb'];
-$reviews    = $detail['reviews'];
-$related    = $detail['related'];
-$variants   = $product->getVariants();
-$images     = $product->getImages();
-$concerns   = $product->getConcerns();
+$product         = $detail['product'];
+$breadcrumb      = $detail['category_breadcrumb'];
+$reviews         = $detail['reviews'];
+$ratingBreakdown = $detail['rating_breakdown'] ?? [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+$related         = $detail['related'];
+$variants        = $product->getVariants();
+$images          = $product->getImages();
+$concerns        = $product->getConcerns();
 
 $firstVariant = $variants[0] ?? null;
 $primaryImg   = $product->getPrimaryImage($firstVariant ? $firstVariant->getId() : null);
-$mainImgUrl   = app_url($primaryImg ? $primaryImg->getImagePath() : 'uploads/products/prod_cream.svg');
+$mainImgUrl   = app_url($primaryImg ? $primaryImg->getImagePath() : 'uploads/products/prod_cream.jpg');
 
 $initEffPrice = $firstVariant ? $firstVariant->getEffectivePrice() : $product->getMinPrice();
 $initOrigPrice = $firstVariant ? $firstVariant->getPrice() : $product->getMinPrice();
@@ -228,10 +229,21 @@ require __DIR__ . '/includes/header.php';
             </div>
         </div>
 
-        <!-- Specs & Ingredients -->
-        <div class="detail-grid" style="margin-top:40px;">
-            <div>
-                <h2 class="section-title" style="font-size:26px;">Thông số chi tiết</h2>
+        <!-- Tabs: Thông số / Thành phần / Đánh giá -->
+        <div class="detail-tabs" data-tabs>
+            <div class="tab-list" role="tablist">
+                <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab-target="tabSpecs">
+                    Thông số chi tiết
+                </button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="tabIngredients">
+                    Bảng thành phần
+                </button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="tabReviews">
+                    Đánh giá (<?= $product->getReviewCount() ?>)
+                </button>
+            </div>
+
+            <div class="tab-panel" id="tabSpecs" role="tabpanel">
                 <table class="specs-table">
                     <tbody>
                         <?php foreach ($specRows as [$label, $val]): ?>
@@ -244,32 +256,53 @@ require __DIR__ . '/includes/header.php';
                 </table>
             </div>
 
-            <div>
-                <h2 class="section-title" style="font-size:26px;">Bảng thành phần</h2>
-                <p style="color:var(--text-muted); margin-top:12px;">
+            <div class="tab-panel" id="tabIngredients" role="tabpanel" hidden>
+                <p style="color:var(--text-muted); max-width:74ch; margin:0;">
                     <?= $product->getIngredients()
                         ? nl2br(FormatHelper::e($product->getIngredients()))
                         : 'Sản phẩm thuộc nhóm dụng cụ / phụ kiện hoặc đang cập nhật bảng thành phần chi tiết.' ?>
                 </p>
+            </div>
 
-                <h2 class="section-title" style="font-size:26px; margin-top:28px;">Đánh giá từ khách đã mua</h2>
-                <div style="margin-top:12px;">
-                    <?php if (empty($reviews)): ?>
-                        <p style="color:var(--text-muted);">Chưa có đánh giá nào cho sản phẩm này.</p>
-                    <?php else: ?>
-                        <?php foreach ($reviews as $rev): ?>
-                            <div class="review-item">
-                                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-                                    <strong><?= FormatHelper::e($rev['full_name']) ?></strong>
-                                    <span class="rating-pill"><?= str_repeat('★', (int) $rev['rating']) ?></span>
+            <div class="tab-panel" id="tabReviews" role="tabpanel" hidden>
+                <?php $totalRev = max(1, array_sum($ratingBreakdown)); ?>
+                <div class="rating-summary">
+                    <div class="rating-big">
+                        <strong><?= $product->getRatingAvg() > 0 ? number_format($product->getRatingAvg(), 1) : '—' ?></strong>
+                        <span><?= $product->getReviewCount() ?> đánh giá xác thực</span>
+                    </div>
+                    <div class="rating-bars">
+                        <?php for ($s = 5; $s >= 1; $s--): ?>
+                            <?php
+                            $cnt = (int) ($ratingBreakdown[$s] ?? 0);
+                            $pct = $product->getReviewCount() > 0 ? round(($cnt / $totalRev) * 100) : 0;
+                            ?>
+                            <div class="rating-bar-row">
+                                <span><?= $s ?> ★</span>
+                                <div class="rating-bar-track">
+                                    <div class="rating-bar-fill" style="width:<?= $pct ?>%"></div>
                                 </div>
-                                <p style="margin:0; color:var(--text-muted); font-size:14px;">
-                                    <?= FormatHelper::e($rev['comment'] ?? '') ?>
-                                </p>
+                                <span><?= $cnt ?></span>
                             </div>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
+                        <?php endfor; ?>
+                    </div>
                 </div>
+
+                <?php if (empty($reviews)): ?>
+                    <p style="color:var(--text-muted);">Chưa có đánh giá nào cho sản phẩm này.</p>
+                <?php else: ?>
+                    <?php foreach ($reviews as $rev): ?>
+                        <div class="review-item">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                                <strong><?= FormatHelper::e($rev['full_name']) ?></strong>
+                                <span class="rating-pill"><?= str_repeat('★', (int) $rev['rating']) ?></span>
+                            </div>
+                            <p style="margin:0; color:var(--text-muted); font-size:14px;">
+                                <?= FormatHelper::e($rev['comment'] ?? '') ?>
+                            </p>
+                        </div>
+                    <?php endforeach; ?>
+                <?php endif; ?>
             </div>
         </div>
 

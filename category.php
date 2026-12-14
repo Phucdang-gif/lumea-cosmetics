@@ -66,8 +66,14 @@ require __DIR__ . '/includes/header.php';
             </div>
         </div>
 
+        <div class="filter-drawer-backdrop" id="filterDrawerBackdrop" hidden></div>
+
         <div class="catalog-layout">
-            <aside class="filter-sidebar">
+            <aside class="filter-sidebar" id="filterSidebar">
+                <div class="filter-drawer-head">
+                    <strong>Bộ lọc sản phẩm</strong>
+                    <button type="button" class="drawer-close-btn" id="filterDrawerClose" aria-label="Đóng bộ lọc">&times;</button>
+                </div>
                 <form id="catalogFilterForm" action="<?= FormatHelper::e(app_url('category.php')) ?>" method="get">
                     <div class="filter-group">
                         <h2 class="filter-title">Từ khoá</h2>
@@ -159,9 +165,14 @@ require __DIR__ . '/includes/header.php';
 
             <div>
                 <div class="catalog-toolbar">
-                    <span id="catalogResultCount">
-                        Hiển thị <strong><?= count($result['items']) ?></strong> / <strong><?= (int) $result['total'] ?></strong> sản phẩm
-                    </span>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <button type="button" class="btn btn-outline btn-sm mobile-filter-toggle" id="filterDrawerOpen">
+                            Bộ lọc
+                        </button>
+                        <span id="catalogResultCount">
+                            Hiển thị <strong><?= count($result['items']) ?></strong> / <strong><?= (int) $result['total'] ?></strong> sản phẩm
+                        </span>
+                    </div>
                     <div style="display:flex; align-items:center; gap:8px;">
                         <label for="filterSort" style="font-size:13.5px; color:var(--text-muted);">Sắp xếp:</label>
                         <select id="filterSort" name="sort" form="catalogFilterForm" class="filter-select" style="width:auto;">
@@ -174,6 +185,8 @@ require __DIR__ . '/includes/header.php';
                         </select>
                     </div>
                 </div>
+
+                <div class="active-chips" id="activeFilterChips" aria-label="Bộ lọc đang áp dụng"></div>
 
                 <div class="product-grid catalog-grid" id="catalogGrid">
                     <?php if (empty($result['items'])): ?>

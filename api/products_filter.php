@@ -28,7 +28,7 @@ try {
     $result = $catalogService->searchProducts($filters, $page, $perPage);
 
     foreach ($result['items'] as &$item) {
-        $imgPath = !empty($item['primary_image']) ? (string) $item['primary_image'] : 'uploads/products/prod_cream.svg';
+        $imgPath = !empty($item['primary_image']) ? (string) $item['primary_image'] : 'uploads/products/prod_cream.jpg';
         $minP    = (float) $item['min_price'];
         $origP   = (float) $item['original_min_price'];
 
