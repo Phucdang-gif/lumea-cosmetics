@@ -26,22 +26,16 @@ INSERT INTO concerns (id, group_type, code, name) VALUES
 (16, 'body', 'body_folliculitis', 'Mụn lưng / Viêm nang lông');
 
 -- 2. Người dùng (1 Admin + 6 Khách hàng)
-INSERT INTO users (id, username, email, password_hash, full_name, phone, role, status) VALUES
-(1, 'admin', 'admin@lumea.vn', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Quản Trị Viên Lumea', '0901000999', 'admin', 'active'),
-(2, 'ngocanh', 'ngocanh@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Nguyễn Ngọc Anh', '0908111222', 'customer', 'active'),
-(3, 'minhthu', 'minhthu@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Trần Minh Thư', '0912333444', 'customer', 'active'),
-(4, 'hoangnam', 'hoangnam@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Lê Hoàng Nam', '0933555666', 'customer', 'active'),
-(5, 'khanhlinh', 'khanhlinh@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Phạm Khánh Linh', '0977888999', 'customer', 'active'),
-(6, 'thaovy', 'thaovy@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Võ Thảo Vy', '0988222111', 'customer', 'active'),
-(7, 'baotran', 'baotran@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Đặng Bảo Trân', '0944666777', 'customer', 'active');
+INSERT INTO users (id, username, email, password_hash, full_name, phone, role, status, loyalty_points, staff_code, admin_level) VALUES
+(1, 'admin', 'admin@lumea.vn', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Quản Trị Viên Lumea', '0901000999', 'admin', 'active', 0, 'ADM-001', 'super_admin'),
+(2, 'ngocanh', 'ngocanh@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Nguyễn Ngọc Anh', '0908111222', 'customer', 'active', 0, NULL, NULL),
+(3, 'minhthu', 'minhthu@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Trần Minh Thư', '0912333444', 'customer', 'active', 0, NULL, NULL),
+(4, 'hoangnam', 'hoangnam@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Lê Hoàng Nam', '0933555666', 'customer', 'active', 0, NULL, NULL),
+(5, 'khanhlinh', 'khanhlinh@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Phạm Khánh Linh', '0977888999', 'customer', 'active', 0, NULL, NULL),
+(6, 'thaovy', 'thaovy@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Võ Thảo Vy', '0988222111', 'customer', 'active', 0, NULL, NULL),
+(7, 'baotran', 'baotran@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Đặng Bảo Trân', '0944666777', 'customer', 'active', 0, NULL, NULL);
 
-INSERT INTO admin_profiles (user_id, staff_code, department, admin_level) VALUES
-(1, 'ADM-001', 'Quản trị hệ thống', 'super_admin');
-
-INSERT INTO customer_profiles (user_id, loyalty_points) VALUES
-(2, 0), (3, 0), (4, 0), (5, 0), (6, 0), (7, 0);
-
-INSERT INTO customer_concerns (user_id, concern_id) VALUES
+INSERT INTO user_concerns (user_id, concern_id) VALUES
 (2, 1), (2, 6), (2, 11),
 (3, 3), (3, 13),
 (4, 4), (4, 12),

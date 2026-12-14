@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Entities;
 
 /**
- * Thực thể Khách hàng (EER Subtype IS-A User, bảng customer_profiles).
+ * Thực thể Khách hàng (Single Table Inheritance từ bảng users, role = 'customer').
  */
 class Customer extends User
 {

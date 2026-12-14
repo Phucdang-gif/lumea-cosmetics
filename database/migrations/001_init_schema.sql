@@ -34,6 +34,7 @@ DROP TABLE IF EXISTS products;
 DROP TABLE IF EXISTS brands;
 DROP TABLE IF EXISTS categories;
 DROP TABLE IF EXISTS customer_concerns;
+DROP TABLE IF EXISTS user_concerns;
 DROP TABLE IF EXISTS user_addresses;
 DROP TABLE IF EXISTS admin_profiles;
 DROP TABLE IF EXISTS customer_profiles;
@@ -54,7 +55,7 @@ CREATE TABLE concerns (
     name VARCHAR(100) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 2. Bảng cha Người dùng (EER Supertype)
+-- 2. Người dùng (Single Table Inheritance: Customer & Admin)
 CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
@@ -64,28 +65,13 @@ CREATE TABLE users (
     phone VARCHAR(20) NOT NULL,
     role ENUM('customer', 'admin') NOT NULL DEFAULT 'customer',
     status ENUM('active', 'locked') NOT NULL DEFAULT 'active',
+    loyalty_points INT NOT NULL DEFAULT 0,
+    staff_code VARCHAR(30) NULL UNIQUE,
+    admin_level ENUM('super_admin', 'staff') NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 3. Hồ sơ Khách hàng (EER Subtype IS-A users)
-CREATE TABLE customer_profiles (
-    user_id INT PRIMARY KEY,
-    loyalty_points INT NOT NULL DEFAULT 0,
-    CONSTRAINT fk_cust_user FOREIGN KEY (user_id)
-        REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- 4. Hồ sơ Quản trị viên (EER Subtype IS-A users)
-CREATE TABLE admin_profiles (
-    user_id INT PRIMARY KEY,
-    staff_code VARCHAR(30) NOT NULL UNIQUE,
-    department VARCHAR(100) NOT NULL DEFAULT 'Vận hành',
-    admin_level ENUM('super_admin', 'staff') NOT NULL DEFAULT 'staff',
-    CONSTRAINT fk_admin_user FOREIGN KEY (user_id)
-        REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- 5. Sổ địa chỉ giao hàng của người dùng
+-- 3. Sổ địa chỉ giao hàng của người dùng
 CREATE TABLE user_addresses (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
@@ -100,16 +86,16 @@ CREATE TABLE user_addresses (
     INDEX idx_addresses_user_default (user_id, is_default)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 6. Bảng nối N-N: Tình trạng Da/Tóc/Môi/Cơ thể của Khách hàng
-CREATE TABLE customer_concerns (
+-- 4. Bảng nối N-N: Tình trạng Da/Tóc/Môi/Cơ thể của người dùng
+CREATE TABLE user_concerns (
     user_id INT NOT NULL,
     concern_id INT NOT NULL,
     PRIMARY KEY (user_id, concern_id),
-    CONSTRAINT fk_cc_cust FOREIGN KEY (user_id)
-        REFERENCES customer_profiles(user_id) ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT fk_cc_concern FOREIGN KEY (concern_id)
+    CONSTRAINT fk_uc_user FOREIGN KEY (user_id)
+        REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_uc_concern FOREIGN KEY (concern_id)
         REFERENCES concerns(id) ON DELETE CASCADE ON UPDATE CASCADE,
-    INDEX idx_cc_concern_user (concern_id, user_id)
+    INDEX idx_uc_concern_user (concern_id, user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 7. Cây danh mục sản phẩm 3 tầng (tự tham chiếu parent_id)
