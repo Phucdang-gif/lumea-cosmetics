@@ -1,0 +1,10 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' width='400' height='400'>
+  <rect width='400' height='400' fill='#F4EFEA'/>
+  <ellipse cx='200' cy='324' rx='72' ry='12' fill='#9C6644' opacity='0.14'/>
+  
+        <circle cx='200' cy='210' r='82' fill='#FFFFFF' stroke='#9C6644' stroke-width='4'/>
+        <circle cx='200' cy='210' r='64' fill='#9C6644' opacity='0.14'/>
+        <circle cx='200' cy='210' r='44' fill='#FFFFFF' stroke='#9C6644' stroke-width='2' stroke-dasharray='4 4'/>
+  <text x='200' y='212' text-anchor='middle' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='700' letter-spacing='2' fill='#9C6644'>CUSHION</text>
+  <text x='200' y='366' text-anchor='middle' font-family='Georgia, serif' font-size='16' fill='#9C6644' opacity='0.85'>LUMEA · Neo Matte</text>
+</svg>
