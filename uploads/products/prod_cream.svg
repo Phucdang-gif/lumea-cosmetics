@@ -1,0 +1,10 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' width='400' height='400'>
+  <rect width='400' height='400' fill='#E9EFF2'/>
+  <ellipse cx='200' cy='324' rx='72' ry='12' fill='#264653' opacity='0.14'/>
+  
+        <rect x='140' y='145' width='120' height='26' rx='6' fill='#264653'/>
+        <rect x='136' y='171' width='128' height='130' rx='22' fill='#FFFFFF' stroke='#264653' stroke-width='3'/>
+        <rect x='152' y='198' width='96' height='68' rx='8' fill='#264653' opacity='0.12'/>
+  <text x='200' y='212' text-anchor='middle' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='700' letter-spacing='2' fill='#264653'>CREAM</text>
+  <text x='200' y='366' text-anchor='middle' font-family='Georgia, serif' font-size='16' fill='#264653' opacity='0.85'>LUMEA · Ceramide Barrier</text>
+</svg>
