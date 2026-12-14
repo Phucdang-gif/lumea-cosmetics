@@ -34,6 +34,12 @@ class Product
     protected $paoMonths;
     /** @var bool */
     protected $isHidden;
+    /** @var float */
+    protected $ratingAvg;
+    /** @var int */
+    protected $reviewCount;
+    /** @var int */
+    protected $soldCount;
     /** @var ProductVariant[] */
     protected $variants = [];
     /** @var ProductImage[] */
@@ -55,6 +61,9 @@ class Product
         $this->originCountry = isset($data['origin_country']) ? (string) $data['origin_country'] : null;
         $this->paoMonths     = isset($data['pao_months']) && $data['pao_months'] !== null ? (int) $data['pao_months'] : null;
         $this->isHidden      = !empty($data['is_hidden']);
+        $this->ratingAvg     = (float) ($data['rating_avg'] ?? 0.0);
+        $this->reviewCount   = (int) ($data['review_count'] ?? 0);
+        $this->soldCount     = (int) ($data['sold_count'] ?? 0);
     }
 
     public function getId(): int { return $this->id; }
@@ -69,6 +78,9 @@ class Product
     public function getOriginCountry(): ?string { return $this->originCountry; }
     public function getPaoMonths(): ?int { return $this->paoMonths; }
     public function isHidden(): bool { return $this->isHidden; }
+    public function getRatingAvg(): float { return $this->ratingAvg; }
+    public function getReviewCount(): int { return $this->reviewCount; }
+    public function getSoldCount(): int { return $this->soldCount; }
 
     /** @param ProductVariant[] $variants */
     public function setVariants(array $variants): void { $this->variants = $variants; }

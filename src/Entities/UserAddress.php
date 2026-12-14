@@ -19,6 +19,8 @@ class UserAddress
     private $recipientPhone;
     /** @var string */
     private $addressDetail;
+    /** @var string|null */
+    private $ward;
     /** @var string */
     private $district;
     /** @var string */
@@ -33,6 +35,7 @@ class UserAddress
         $this->recipientName  = (string) ($data['recipient_name'] ?? '');
         $this->recipientPhone = (string) ($data['recipient_phone'] ?? '');
         $this->addressDetail  = (string) ($data['address_detail'] ?? '');
+        $this->ward           = isset($data['ward']) && $data['ward'] !== '' ? (string) $data['ward'] : null;
         $this->district       = (string) ($data['district'] ?? '');
         $this->province       = (string) ($data['province'] ?? '');
         $this->isDefault      = !empty($data['is_default']);
@@ -43,6 +46,7 @@ class UserAddress
     public function getRecipientName(): string { return $this->recipientName; }
     public function getRecipientPhone(): string { return $this->recipientPhone; }
     public function getAddressDetail(): string { return $this->addressDetail; }
+    public function getWard(): ?string { return $this->ward; }
     public function getDistrict(): string { return $this->district; }
     public function getProvince(): string { return $this->province; }
     public function isDefault(): bool { return $this->isDefault; }
@@ -51,6 +55,7 @@ class UserAddress
     {
         return implode(', ', array_filter([
             $this->addressDetail,
+            $this->ward,
             $this->district,
             $this->province,
         ]));

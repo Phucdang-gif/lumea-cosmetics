@@ -43,83 +43,93 @@ INSERT INTO user_concerns (user_id, concern_id) VALUES
 (6, 1), (6, 7),
 (7, 5), (7, 13);
 
-INSERT INTO user_addresses (id, user_id, recipient_name, recipient_phone, address_detail, district, province, is_default) VALUES
-(1, 2, 'Nguyễn Ngọc Anh', '0908111222', '120 Nguyễn Trãi, Phường Bến Thành', 'Quận 1', 'TP. Hồ Chí Minh', 1),
-(2, 2, 'Nguyễn Ngọc Anh (Công ty)', '0908111222', '273 An Dương Vương, Phường 3', 'Quận 5', 'TP. Hồ Chí Minh', 0),
-(3, 3, 'Trần Minh Thư', '0912333444', '45 Lê Lợi, Phường 4', 'Quận Gò Vấp', 'TP. Hồ Chí Minh', 1),
-(4, 4, 'Lê Hoàng Nam', '0933555666', '88 Cầu Giấy', 'Quận Cầu Giấy', 'Hà Nội', 1),
-(5, 5, 'Phạm Khánh Linh', '0977888999', '19 Trần Phú', 'Quận Hải Châu', 'Đà Nẵng', 1),
-(6, 6, 'Võ Thảo Vy', '0988222111', '312 Cách Mạng Tháng 8', 'Quận 3', 'TP. Hồ Chí Minh', 1),
-(7, 7, 'Đặng Bảo Trân', '0944666777', '55 Hoàng Diệu', 'Quận Phú Nhuận', 'TP. Hồ Chí Minh', 1);
+INSERT INTO user_addresses (id, user_id, recipient_name, recipient_phone, address_detail, ward, district, province, is_default) VALUES
+(1, 2, 'Nguyễn Ngọc Anh', '0908111222', '120 Nguyễn Trãi', 'Phường Bến Thành', 'Quận 1', 'TP. Hồ Chí Minh', 1),
+(2, 2, 'Nguyễn Ngọc Anh (Công ty)', '0908111222', '273 An Dương Vương', 'Phường 3', 'Quận 5', 'TP. Hồ Chí Minh', 0),
+(3, 3, 'Trần Minh Thư', '0912333444', '45 Lê Lợi', 'Phường 4', 'Quận Gò Vấp', 'TP. Hồ Chí Minh', 1),
+(4, 4, 'Lê Hoàng Nam', '0933555666', '88 Cầu Giấy', 'Phường Quan Hoa', 'Quận Cầu Giấy', 'Hà Nội', 1),
+(5, 5, 'Phạm Khánh Linh', '0977888999', '19 Trần Phú', 'Phường Thạch Thang', 'Quận Hải Châu', 'Đà Nẵng', 1),
+(6, 6, 'Võ Thảo Vy', '0988222111', '312 Cách Mạng Tháng 8', 'Phường 10', 'Quận 3', 'TP. Hồ Chí Minh', 1),
+(7, 7, 'Đặng Bảo Trân', '0944666777', '55 Hoàng Diệu', 'Phường 10', 'Quận Phú Nhuận', 'TP. Hồ Chí Minh', 1);
 
--- 3. Cây danh mục 3 tầng
+-- 3. Cây danh mục 3 tầng (đồng bộ product_type từ Tầng 1 xuống Tầng 3)
 -- Tầng 1: Ngành hàng chính
-INSERT INTO categories (id, parent_id, level, name, slug, sort_order) VALUES
-(1, NULL, 1, 'Chăm sóc da mặt', 'cham-soc-da-mat', 1),
-(2, NULL, 1, 'Trang điểm', 'trang-diem', 2),
-(3, NULL, 1, 'Chăm sóc cơ thể', 'cham-soc-co-the', 3),
-(4, NULL, 1, 'Chăm sóc tóc', 'cham-soc-toc', 4),
-(5, NULL, 1, 'Nước hoa', 'nuoc-hoa', 5),
-(6, NULL, 1, 'Dụng cụ & Phụ kiện làm đẹp', 'dung-cu-phu-kien', 6);
+INSERT INTO categories (id, parent_id, level, product_type, name, slug, sort_order) VALUES
+(1, NULL, 1, 'skincare', 'Chăm sóc da mặt', 'cham-soc-da-mat', 1),
+(2, NULL, 1, 'makeup', 'Trang điểm', 'trang-diem', 2),
+(3, NULL, 1, 'body', 'Chăm sóc cơ thể', 'cham-soc-co-the', 3),
+(4, NULL, 1, 'hair', 'Chăm sóc tóc', 'cham-soc-toc', 4),
+(5, NULL, 1, 'fragrance', 'Nước hoa', 'nuoc-hoa', 5),
+(6, NULL, 1, 'tools', 'Dụng cụ & Phụ kiện làm đẹp', 'dung-cu-phu-kien', 6);
 
 -- Tầng 2: Nhóm công dụng / Vị trí
-INSERT INTO categories (id, parent_id, level, name, slug, sort_order) VALUES
-(10, 1, 2, 'Làm sạch da', 'lam-sach-da', 1),
-(11, 1, 2, 'Cân bằng & Dưỡng chuyên sâu', 'can-bang-duong-chuyen-sau', 2),
-(12, 1, 2, 'Dưỡng ẩm & Đặc trị', 'duong-am-dac-tri', 3),
-(13, 1, 2, 'Bảo vệ da', 'bao-ve-da', 4),
-(14, 2, 2, 'Trang điểm mặt', 'trang-diem-mat', 1),
-(15, 2, 2, 'Trang điểm mắt', 'trang-diem-mat-eye', 2),
-(16, 2, 2, 'Trang điểm môi', 'trang-diem-moi', 3),
-(17, 3, 2, 'Làm sạch cơ thể', 'lam-sach-co-the', 1),
-(18, 3, 2, 'Dưỡng thể & Khử mùi', 'duong-the-khu-mui', 2),
-(19, 4, 2, 'Làm sạch tóc & Da đầu', 'lam-sach-toc-da-dau', 1),
-(20, 4, 2, 'Dưỡng & Phục hồi tóc', 'duong-phuc-hoi-toc', 2),
-(21, 5, 2, 'Nước hoa', 'nuoc-hoa-chinh', 1),
-(22, 5, 2, 'Xịt thơm', 'xit-thom', 2),
-(23, 6, 2, 'Phụ kiện chăm sóc da', 'phu-kien-cham-soc-da', 1),
-(24, 6, 2, 'Dụng cụ trang điểm', 'dung-cu-trang-diem', 2);
+INSERT INTO categories (id, parent_id, level, product_type, name, slug, sort_order) VALUES
+(10, 1, 2, 'skincare', 'Làm sạch da', 'lam-sach-da', 1),
+(11, 1, 2, 'skincare', 'Cân bằng & Dưỡng chuyên sâu', 'can-bang-duong-chuyen-sau', 2),
+(12, 1, 2, 'skincare', 'Dưỡng ẩm & Đặc trị', 'duong-am-dac-tri', 3),
+(13, 1, 2, 'skincare', 'Bảo vệ da', 'bao-ve-da', 4),
+(14, 2, 2, 'makeup', 'Trang điểm mặt', 'trang-diem-mat', 1),
+(15, 2, 2, 'makeup', 'Trang điểm mắt', 'trang-diem-mat-eye', 2),
+(16, 2, 2, 'makeup', 'Trang điểm môi', 'trang-diem-moi', 3),
+(25, 2, 2, 'makeup', 'Trang điểm móng', 'trang-diem-mong', 4),
+(17, 3, 2, 'body', 'Làm sạch cơ thể', 'lam-sach-co-the', 1),
+(18, 3, 2, 'body', 'Dưỡng thể & Khử mùi', 'duong-the-khu-mui', 2),
+(19, 4, 2, 'hair', 'Làm sạch tóc & Da đầu', 'lam-sach-toc-da-dau', 1),
+(20, 4, 2, 'hair', 'Dưỡng & Phục hồi tóc', 'duong-phuc-hoi-toc', 2),
+(26, 4, 2, 'hair', 'Tạo kiểu tóc', 'tao-kieu-toc-nhom', 3),
+(21, 5, 2, 'fragrance', 'Nước hoa', 'nuoc-hoa-chinh', 1),
+(22, 5, 2, 'fragrance', 'Xịt thơm', 'xit-thom', 2),
+(23, 6, 2, 'tools', 'Phụ kiện chăm sóc da', 'phu-kien-cham-soc-da', 1),
+(24, 6, 2, 'tools', 'Dụng cụ trang điểm', 'dung-cu-trang-diem', 2),
+(27, 6, 2, 'tools', 'Bộ quà tặng & Set', 'bo-qua-tang-set-nhom', 3);
 
 -- Tầng 3: Loại sản phẩm cụ thể (Leaf)
-INSERT INTO categories (id, parent_id, level, name, slug, sort_order) VALUES
-(101, 10, 3, 'Nước / Dầu tẩy trang', 'nuoc-dau-tay-trang', 1),
-(102, 10, 3, 'Sữa rửa mặt', 'sua-rua-mat', 2),
-(103, 10, 3, 'Tẩy tế bào chết da mặt', 'tay-te-bao-chet-mat', 3),
-(104, 11, 3, 'Toner / Nước hoa hồng', 'toner', 1),
-(105, 11, 3, 'Serum / Tinh chất', 'serum', 2),
-(106, 11, 3, 'Mặt nạ', 'mat-na', 3),
-(107, 11, 3, 'Xịt khoáng', 'xit-khoang', 4),
-(108, 12, 3, 'Kem / Gel dưỡng ẩm', 'kem-gel-duong-am', 1),
-(109, 12, 3, 'Kem dưỡng mắt', 'kem-duong-mat', 2),
-(110, 12, 3, 'Đặc trị mụn / Thâm nám', 'dac-tri-mun-tham', 3),
-(111, 13, 3, 'Kem / Sữa chống nắng mặt', 'kem-chong-nang-mat', 1),
-(112, 14, 3, 'Kem lót & Kem nền', 'kem-lot-kem-nen', 1),
-(113, 14, 3, 'Phấn nước (Cushion)', 'phan-nuoc-cushion', 2),
-(114, 14, 3, 'Che khuyết điểm', 'che-khuyet-diem', 3),
-(115, 14, 3, 'Phấn phủ & Má hồng', 'phan-phu-ma-hong', 4),
-(116, 15, 3, 'Kẻ mày & Kẻ mắt', 'ke-may-ke-mat', 1),
-(117, 15, 3, 'Phấn mắt', 'phan-mat', 2),
-(118, 15, 3, 'Mascara', 'mascara', 3),
-(119, 16, 3, 'Son thỏi', 'son-thoi', 1),
-(120, 16, 3, 'Son kem lì / Son tint', 'son-kem-li-tint', 2),
-(121, 16, 3, 'Son dưỡng & Son bóng', 'son-duong-son-bong', 3),
-(122, 17, 3, 'Sữa tắm', 'sua-tam', 1),
-(123, 17, 3, 'Tẩy tế bào chết cơ thể', 'tay-te-bao-chet-co-the', 2),
-(124, 18, 3, 'Sữa / Kem dưỡng thể', 'sua-kem-duong-the', 1),
-(125, 18, 3, 'Lăn / Xịt khử mùi', 'lan-xit-khu-mui', 2),
-(126, 19, 3, 'Dầu gội', 'dau-goi', 1),
-(127, 19, 3, 'Dầu xả', 'dau-xa', 2),
-(128, 19, 3, 'Tẩy tế bào chết da đầu', 'tay-te-bao-chet-da-dau', 3),
-(129, 20, 3, 'Kem ủ / Mặt nạ tóc', 'kem-u-mat-na-toc', 1),
-(130, 20, 3, 'Tinh chất / Dầu dưỡng tóc', 'tinh-chat-dau-duong-toc', 2),
-(131, 21, 3, 'Nước hoa nữ', 'nuoc-hoa-nu', 1),
-(132, 21, 3, 'Nước hoa nam', 'nuoc-hoa-nam', 2),
-(133, 21, 3, 'Nước hoa Unisex', 'nuoc-hoa-unisex', 3),
-(134, 22, 3, 'Xịt thơm toàn thân (Body Mist)', 'body-mist', 1),
-(135, 23, 3, 'Bông tẩy trang', 'bong-tay-trang', 1),
-(136, 23, 3, 'Máy rửa mặt', 'may-rua-mat', 2),
-(137, 24, 3, 'Cọ trang điểm', 'co-trang-diem', 1),
-(138, 24, 3, 'Bông / Mút tán nền', 'bong-mut-tan-nen', 2);
+INSERT INTO categories (id, parent_id, level, product_type, name, slug, sort_order) VALUES
+(101, 10, 3, 'skincare', 'Nước / Dầu tẩy trang', 'nuoc-dau-tay-trang', 1),
+(102, 10, 3, 'skincare', 'Sữa rửa mặt', 'sua-rua-mat', 2),
+(103, 10, 3, 'skincare', 'Tẩy tế bào chết da mặt', 'tay-te-bao-chet-mat', 3),
+(104, 11, 3, 'skincare', 'Toner / Nước hoa hồng', 'toner', 1),
+(105, 11, 3, 'skincare', 'Serum / Tinh chất', 'serum', 2),
+(106, 11, 3, 'skincare', 'Mặt nạ', 'mat-na', 3),
+(107, 11, 3, 'skincare', 'Xịt khoáng', 'xit-khoang', 4),
+(108, 12, 3, 'skincare', 'Kem / Gel dưỡng ẩm', 'kem-gel-duong-am', 1),
+(109, 12, 3, 'skincare', 'Kem dưỡng mắt', 'kem-duong-mat', 2),
+(110, 12, 3, 'skincare', 'Đặc trị mụn / Thâm nám', 'dac-tri-mun-tham', 3),
+(111, 13, 3, 'skincare', 'Kem / Sữa chống nắng mặt', 'kem-chong-nang-mat', 1),
+(112, 14, 3, 'makeup', 'Kem lót & Kem nền', 'kem-lot-kem-nen', 1),
+(113, 14, 3, 'makeup', 'Phấn nước (Cushion)', 'phan-nuoc-cushion', 2),
+(114, 14, 3, 'makeup', 'Che khuyết điểm', 'che-khuyet-diem', 3),
+(115, 14, 3, 'makeup', 'Phấn phủ', 'phan-phu', 4),
+(139, 14, 3, 'makeup', 'Má hồng', 'ma-hong', 5),
+(140, 14, 3, 'makeup', 'Tạo khối & Highlight', 'tao-khoi-highlight', 6),
+(116, 15, 3, 'makeup', 'Kẻ mày', 'ke-may', 1),
+(141, 15, 3, 'makeup', 'Kẻ mắt (Eyeliner)', 'ke-mat', 2),
+(117, 15, 3, 'makeup', 'Phấn mắt', 'phan-mat', 3),
+(118, 15, 3, 'makeup', 'Mascara', 'mascara', 4),
+(119, 16, 3, 'makeup', 'Son thỏi', 'son-thoi', 1),
+(120, 16, 3, 'makeup', 'Son kem lì / Son tint', 'son-kem-li-tint', 2),
+(121, 16, 3, 'makeup', 'Son dưỡng & Son bóng', 'son-duong-son-bong', 3),
+(142, 25, 3, 'makeup', 'Sơn móng tay', 'son-mong-tay', 1),
+(122, 17, 3, 'body', 'Sữa tắm', 'sua-tam', 1),
+(123, 17, 3, 'body', 'Tẩy tế bào chết cơ thể', 'tay-te-bao-chet-co-the', 2),
+(124, 18, 3, 'body', 'Sữa / Kem dưỡng thể', 'sua-kem-duong-the', 1),
+(125, 18, 3, 'body', 'Lăn / Xịt khử mùi', 'lan-xit-khu-mui', 2),
+(143, 18, 3, 'body', 'Chống nắng cơ thể', 'chong-nang-co-the', 3),
+(126, 19, 3, 'hair', 'Dầu gội', 'dau-goi', 1),
+(127, 19, 3, 'hair', 'Dầu xả', 'dau-xa', 2),
+(128, 19, 3, 'hair', 'Tẩy tế bào chết da đầu', 'tay-te-bao-chet-da-dau', 3),
+(129, 20, 3, 'hair', 'Kem ủ / Mặt nạ tóc', 'kem-u-mat-na-toc', 1),
+(130, 20, 3, 'hair', 'Tinh chất / Dầu dưỡng tóc', 'tinh-chat-dau-duong-toc', 2),
+(144, 26, 3, 'hair', 'Gel / Xịt / Sáp tạo kiểu tóc', 'tao-kieu-toc', 1),
+(131, 21, 3, 'fragrance', 'Nước hoa nữ', 'nuoc-hoa-nu', 1),
+(132, 21, 3, 'fragrance', 'Nước hoa nam', 'nuoc-hoa-nam', 2),
+(133, 21, 3, 'fragrance', 'Nước hoa Unisex', 'nuoc-hoa-unisex', 3),
+(134, 22, 3, 'fragrance', 'Xịt thơm toàn thân (Body Mist)', 'body-mist', 1),
+(135, 23, 3, 'tools', 'Bông tẩy trang', 'bong-tay-trang', 1),
+(136, 23, 3, 'tools', 'Máy rửa mặt', 'may-rua-mat', 2),
+(137, 24, 3, 'tools', 'Cọ trang điểm', 'co-trang-diem', 1),
+(138, 24, 3, 'tools', 'Bông / Mút tán nền', 'bong-mut-tan-nen', 2),
+(145, 27, 3, 'tools', 'Bộ quà tặng / Set mỹ phẩm', 'bo-qua-tang-set', 1);
 
 -- 4. Thương hiệu
 INSERT INTO brands (id, name, slug, logo) VALUES
@@ -229,13 +239,16 @@ INSERT INTO coupons (id, code, discount_type, discount_value, min_order_amount, 
 (2, 'FREESHIP30', 'fixed', 30000.00, 250000, 200, 0, '2026-01-01 00:00:00', '2027-12-31 23:59:59', 1);
 
 -- 11. Đơn hàng mẫu
-INSERT INTO orders (id, order_code, user_id, coupon_id, recipient_name, recipient_phone, shipping_address, shipping_district, shipping_province, payment_method, payment_status, order_status, subtotal_amount, shipping_fee, discount_amount, total_amount, note, created_at) VALUES
-(1, 'ORD20261201001', 2, 1, 'Nguyễn Ngọc Anh', '0908111222', '120 Nguyễn Trãi, Phường Bến Thành', 'Quận 1', 'TP. Hồ Chí Minh', 'online', 'paid', 'delivered', 2745000, 0, 274500, 2470500, 'Giao giờ hành chính', DATE_SUB(NOW(), INTERVAL 10 DAY)),
-(2, 'ORD20261203002', 4, NULL, 'Lê Hoàng Nam', '0933555666', '88 Cầu Giấy', 'Quận Cầu Giấy', 'Hà Nội', 'cod', 'paid', 'delivered', 3150000, 0, 0, 3150000, NULL, DATE_SUB(NOW(), INTERVAL 8 DAY)),
-(3, 'ORD20261205003', 3, NULL, 'Trần Minh Thư', '0912333444', '45 Lê Lợi, Phường 4', 'Quận Gò Vấp', 'TP. Hồ Chí Minh', 'cod', 'paid', 'delivered', 985000, 0, 0, 985000, NULL, DATE_SUB(NOW(), INTERVAL 6 DAY)),
-(4, 'ORD20261207004', 5, NULL, 'Phạm Khánh Linh', '0977888999', '19 Trần Phú', 'Quận Hải Châu', 'Đà Nẵng', 'online', 'paid', 'delivered', 690000, 0, 0, 690000, NULL, DATE_SUB(NOW(), INTERVAL 4 DAY)),
-(5, 'ORD20261209005', 6, NULL, 'Võ Thảo Vy', '0988222111', '312 Cách Mạng Tháng 8', 'Quận 3', 'TP. Hồ Chí Minh', 'cod', 'paid', 'delivered', 540000, 0, 0, 540000, NULL, DATE_SUB(NOW(), INTERVAL 2 DAY)),
-(6, 'ORD20261211006', 7, NULL, 'Đặng Bảo Trân', '0944666777', '55 Hoàng Diệu', 'Quận Phú Nhuận', 'TP. Hồ Chí Minh', 'cod', 'unpaid', 'pending', 295000, 20000, 0, 315000, 'Gọi trước khi giao', DATE_SUB(NOW(), INTERVAL 1 DAY));
+INSERT INTO orders (id, order_code, user_id, coupon_id, recipient_name, recipient_phone, shipping_address, shipping_ward, shipping_district, shipping_province, payment_method, payment_status, order_status, subtotal_amount, shipping_fee, discount_amount, total_amount, note, created_at) VALUES
+(1, 'ORD20261201001', 2, 1, 'Nguyễn Ngọc Anh', '0908111222', '120 Nguyễn Trãi', 'Phường Bến Thành', 'Quận 1', 'TP. Hồ Chí Minh', 'online', 'paid', 'delivered', 2745000, 0, 274500, 2470500, 'Giao giờ hành chính', DATE_SUB(NOW(), INTERVAL 10 DAY)),
+(2, 'ORD20261203002', 4, NULL, 'Lê Hoàng Nam', '0933555666', '88 Cầu Giấy', 'Phường Quan Hoa', 'Quận Cầu Giấy', 'Hà Nội', 'cod', 'paid', 'delivered', 3150000, 0, 0, 3150000, NULL, DATE_SUB(NOW(), INTERVAL 8 DAY)),
+(3, 'ORD20261205003', 3, NULL, 'Trần Minh Thư', '0912333444', '45 Lê Lợi', 'Phường 4', 'Quận Gò Vấp', 'TP. Hồ Chí Minh', 'cod', 'paid', 'delivered', 985000, 0, 0, 985000, NULL, DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(4, 'ORD20261207004', 5, NULL, 'Phạm Khánh Linh', '0977888999', '19 Trần Phú', 'Phường Thạch Thang', 'Quận Hải Châu', 'Đà Nẵng', 'online', 'paid', 'delivered', 690000, 0, 0, 690000, NULL, DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(5, 'ORD20261209005', 6, NULL, 'Võ Thảo Vy', '0988222111', '312 Cách Mạng Tháng 8', 'Phường 10', 'Quận 3', 'TP. Hồ Chí Minh', 'cod', 'paid', 'delivered', 540000, 0, 0, 540000, NULL, DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(6, 'ORD20261211006', 7, NULL, 'Đặng Bảo Trân', '0944666777', '55 Hoàng Diệu', 'Phường 10', 'Quận Phú Nhuận', 'TP. Hồ Chí Minh', 'cod', 'unpaid', 'pending', 295000, 20000, 0, 315000, 'Gọi trước khi giao', DATE_SUB(NOW(), INTERVAL 1 DAY));
+
+INSERT INTO coupon_usages (coupon_id, user_id, order_id, used_at) VALUES
+(1, 2, 1, DATE_SUB(NOW(), INTERVAL 10 DAY));
 
 INSERT INTO order_items (id, order_id, product_id, variant_id, product_name, variant_name, sku, unit_price, quantity, subtotal) VALUES
 (1, 1, 10, 14, 'Nước Hoa Nữ Miss Dior Blooming Bouquet', 'Chai 50ml', 'DIOR-MBB-50', 2450000, 1, 2450000),
@@ -269,3 +282,23 @@ INSERT INTO inventory_logs (variant_id, order_id, change_qty, reason, created_by
 INSERT INTO reviews (user_id, product_id, order_item_id, rating, comment) VALUES
 (2, 10, 1, 5, 'Mùi hương nhẹ nhàng, lưu hương tốt cả ngày.'),
 (3, 1, 4, 5, 'Rửa mặt sạch dịu nhẹ, không bị căng da.');
+
+-- 12. Đồng bộ cột thống kê denormalize trên products (rating_avg, review_count, sold_count)
+UPDATE products p
+INNER JOIN (
+    SELECT product_id, ROUND(AVG(rating), 2) AS avg_rating, COUNT(*) AS cnt
+    FROM reviews
+    GROUP BY product_id
+) r ON r.product_id = p.id
+SET p.rating_avg = r.avg_rating,
+    p.review_count = r.cnt;
+
+UPDATE products p
+INNER JOIN (
+    SELECT oi.product_id, SUM(oi.quantity) AS total_sold
+    FROM order_items oi
+    INNER JOIN orders o ON o.id = oi.order_id
+    WHERE o.order_status = 'delivered'
+    GROUP BY oi.product_id
+) s ON s.product_id = p.id
+SET p.sold_count = s.total_sold;

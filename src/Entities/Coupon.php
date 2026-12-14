@@ -47,9 +47,9 @@ class Coupon
     public function getId(): int { return $this->id; }
     public function getCode(): string { return $this->code; }
 
-    public function isValidFor(float $subtotal, ?string $now = null): bool
+    public function isValidFor(float $subtotal, ?string $now = null, bool $alreadyUsedByUser = false): bool
     {
-        if (!$this->isActive || $subtotal < $this->minOrderAmount) {
+        if (!$this->isActive || $alreadyUsedByUser || $subtotal < $this->minOrderAmount) {
             return false;
         }
         if ($this->maxUses !== null && $this->usedCount >= $this->maxUses) {
