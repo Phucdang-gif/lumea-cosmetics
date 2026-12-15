@@ -2,19 +2,23 @@
 
 declare(strict_types=1);
 
+use App\Helpers\CsrfHelper;
 use App\Helpers\FormatHelper;
+use App\Services\AuthService;
 use App\Services\CatalogService;
 
 require_once __DIR__ . '/../config/database.php';
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+AuthService::ensureSession();
 
 if (!isset($catalogService) || !($catalogService instanceof CatalogService)) {
     $catalogService = new CatalogService(get_pdo());
 }
+if (!isset($authService) || !($authService instanceof AuthService)) {
+    $authService = new AuthService(get_pdo());
+}
 
+$currentCustomerSession = $authService->getCurrentCustomerSession();
 $navCategoryTree = $catalogService->getCategoryTree();
 $currentSearchQ  = trim((string) ($_GET['q'] ?? ''));
 $currentCatId    = (int) ($_GET['category_id'] ?? 0);
@@ -85,9 +89,26 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
                 <a href="<?= FormatHelper::e(app_url('routine_quiz.php')) ?>" class="header-action-link">
                     <span>Tư vấn Routine</span>
                 </a>
-                <a href="<?= FormatHelper::e(app_url('category.php')) ?>" class="header-action-link">
-                    <span>Cửa hàng</span>
-                </a>
+                <?php if ($currentCustomerSession !== null): ?>
+                    <div class="header-user-menu">
+                        <a href="<?= FormatHelper::e(app_url('profile.php')) ?>" class="header-user-link" title="Quản lý tài khoản">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            <span><?= FormatHelper::e((string) $currentCustomerSession['full_name']) ?></span>
+                        </a>
+                        <form action="<?= FormatHelper::e(app_url('logout.php')) ?>" method="post" class="header-logout-form">
+                            <?= CsrfHelper::input('logout') ?>
+                            <button type="submit" class="header-logout-btn">Đăng xuất</button>
+                        </form>
+                    </div>
+                <?php else: ?>
+                    <div class="header-auth-links">
+                        <a href="<?= FormatHelper::e(app_url('login.php')) ?>" class="header-action-link">Đăng nhập</a>
+                        <a href="<?= FormatHelper::e(app_url('register.php')) ?>" class="header-register-btn">Đăng ký</a>
+                    </div>
+                <?php endif; ?>
                 <button type="button" class="header-cart-btn" data-coming-soon="Giỏ hàng &amp; Thanh toán sẽ kích hoạt ở Giai đoạn 4">
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
                         <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
@@ -153,6 +174,26 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
             <button type="button" class="drawer-close-btn" id="mobileMenuClose" aria-label="Đóng menu">&times;</button>
         </div>
         <div class="mobile-drawer-body">
+            <div class="mobile-auth-box">
+                <?php if ($currentCustomerSession !== null): ?>
+                    <div class="mobile-auth-user">
+                        <strong><?= FormatHelper::e((string) $currentCustomerSession['full_name']) ?></strong>
+                        <small><?= FormatHelper::e((string) $currentCustomerSession['email']) ?></small>
+                    </div>
+                    <div class="mobile-auth-actions">
+                        <a href="<?= FormatHelper::e(app_url('profile.php')) ?>" class="btn btn-outline btn-sm">Tài khoản</a>
+                        <form action="<?= FormatHelper::e(app_url('logout.php')) ?>" method="post">
+                            <?= CsrfHelper::input('logout') ?>
+                            <button type="submit" class="btn btn-primary btn-sm">Đăng xuất</button>
+                        </form>
+                    </div>
+                <?php else: ?>
+                    <div class="mobile-auth-actions">
+                        <a href="<?= FormatHelper::e(app_url('login.php')) ?>" class="btn btn-outline btn-sm">Đăng nhập</a>
+                        <a href="<?= FormatHelper::e(app_url('register.php')) ?>" class="btn btn-primary btn-sm">Đăng ký</a>
+                    </div>
+                <?php endif; ?>
+            </div>
             <a href="<?= FormatHelper::e(app_url('category.php')) ?>" class="mobile-l1-all">Xem tất cả sản phẩm</a>
             <?php foreach ($navCategoryTree as $catL1): ?>
                 <details class="mobile-l1-group">
