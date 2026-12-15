@@ -58,5 +58,6 @@ use App\Helpers\FormatHelper;
     </footer>
 
     <script src="<?= FormatHelper::e(app_url('assets/js/catalog.js')) ?>" defer></script>
+    <script src="<?= FormatHelper::e(app_url('assets/js/cart.js')) ?>" defer></script>
 </body>
 </html>
