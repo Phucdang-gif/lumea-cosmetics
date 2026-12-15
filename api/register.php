@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Helpers\CsrfHelper;
 use App\Services\AuthService;
+use App\Services\CartService;
 
 require_once __DIR__ . '/../config/database.php';
 
@@ -47,14 +48,17 @@ try {
         exit;
     }
 
-    $authService = new AuthService(get_pdo());
-    $result = $authService->registerCustomer($payload, true);
+    $pdo         = get_pdo();
+    $authService = new AuthService($pdo);
+    $result      = $authService->registerCustomer($payload, true);
 
     if (!$result['ok']) {
         http_response_code(422);
         echo json_encode($result, JSON_UNESCAPED_UNICODE);
         exit;
     }
+
+    (new CartService($pdo))->mergeSessionCartToUser((int) $result['user']['id']);
 
     http_response_code(201);
     echo json_encode([

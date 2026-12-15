@@ -341,10 +341,7 @@
     const priceNowEl = document.getElementById('detailPriceNow');
     const priceOldEl = document.getElementById('detailPriceOld');
     const discountEl = document.getElementById('detailDiscountBadge');
-    const skuEl = document.getElementById('detailSku');
     const stockEl = document.getElementById('detailStock');
-    const batchEl = document.getElementById('detailBatch');
-    const expEl = document.getElementById('detailExpiry');
     const addCartBtn = document.getElementById('detailAddCartBtn');
 
     variantBtns.forEach((btn) => {
@@ -370,16 +367,24 @@
             discountEl.hidden = true;
           }
         }
-        if (skuEl) skuEl.textContent = d.sku || '-';
         if (stockEl) {
           const st = Number(d.stock || 0);
-          stockEl.textContent = st > 0 ? `Còn ${st} sản phẩm` : 'Tạm hết hàng';
+          stockEl.textContent = st > 0 ? 'Còn hàng' : 'Tạm hết hàng';
+          stockEl.classList.toggle('is-in-stock', st > 0);
+          stockEl.classList.toggle('is-out-of-stock', st <= 0);
         }
-        if (batchEl) batchEl.textContent = d.batchNo || 'Đang cập nhật';
-        if (expEl) expEl.textContent = d.expiryDate || 'Không áp dụng';
         if (addCartBtn) {
+          const st = Number(d.stock || 0);
           addCartBtn.dataset.variantId = d.variantId || '';
-          addCartBtn.disabled = Number(d.stock || 0) <= 0;
+          addCartBtn.disabled = st <= 0;
+          const qtyInput = document.getElementById('detailQtyInput');
+          if (qtyInput) {
+            qtyInput.max = String(Math.max(1, st));
+            qtyInput.disabled = st <= 0;
+            if (Number(qtyInput.value) > st && st > 0) {
+              qtyInput.value = String(st);
+            }
+          }
         }
         if (d.imageUrl) {
           setMainImage(d.imageUrl);

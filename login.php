@@ -5,10 +5,13 @@ declare(strict_types=1);
 use App\Helpers\CsrfHelper;
 use App\Helpers\FormatHelper;
 use App\Services\AuthService;
+use App\Services\CartService;
 
 require_once __DIR__ . '/config/database.php';
 
-$authService   = new AuthService(get_pdo());
+$pdo           = get_pdo();
+$authService   = new AuthService($pdo);
+$cartService   = new CartService($pdo);
 $redirectParam = trim((string) ($_REQUEST['redirect'] ?? ''));
 
 if ($authService->getCurrentCustomer() !== null) {
@@ -35,6 +38,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     } else {
         $result = $authService->loginCustomer($identifier, $password);
         if ($result['ok']) {
+            $cartService->mergeSessionCartToUser((int) $result['user']['id']);
             header('Location: ' . AuthService::sanitizeRedirect($redirectParam, 'index.php'));
             exit;
         }

@@ -198,6 +198,9 @@ require __DIR__ . '/includes/header.php';
                     <a href="#password" class="profile-nav-link <?= $activeSection === 'password' ? 'is-active' : '' ?>">
                         <span>Đổi mật khẩu</span>
                     </a>
+                    <a href="<?= FormatHelper::e(app_url('order_history.php')) ?>" class="profile-nav-link">
+                        <span>Lịch sử mua hàng</span>
+                    </a>
                     <form action="<?= FormatHelper::e(app_url('logout.php')) ?>" method="post" style="margin-top:10px;">
                         <?= CsrfHelper::input('logout') ?>
                         <button type="submit" class="btn btn-outline btn-sm btn-block">Đăng xuất</button>

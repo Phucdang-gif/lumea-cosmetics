@@ -52,8 +52,9 @@ $initEffPrice = $firstVariant ? $firstVariant->getEffectivePrice() : $product->g
 $initOrigPrice = $firstVariant ? $firstVariant->getPrice() : $product->getMinPrice();
 $initDiscount = FormatHelper::discountPercent($initOrigPrice, $initEffPrice);
 
-// Xây dựng thông số đặc thù EER theo subtype
+// Xây dựng thông số đặc thù EER theo subtype (gộp cả Thành phần vào bảng chi tiết)
 $specRows = [];
+$specRows[] = ['Thương hiệu', $product->getBrandName()];
 $specRows[] = ['Ngành hàng', FormatHelper::productTypeLabel($product->getProductType())];
 if ($product->getOriginCountry()) {
     $specRows[] = ['Xuất xứ', $product->getOriginCountry()];
@@ -83,6 +84,10 @@ if ($product instanceof SkincareProduct) {
     if ($product->getMaterial())    $specRows[] = ['Chất liệu', $product->getMaterial()];
     if ($product->getPowerSource()) $specRows[] = ['Nguồn điện', $product->getPowerSource()];
     if ($product->getWarrantyMonths() !== null) $specRows[] = ['Bảo hành', $product->getWarrantyMonths() . ' tháng'];
+}
+
+if ($product->getIngredients()) {
+    $specRows[] = ['Thành phần', $product->getIngredients()];
 }
 
 $pageTitle = $product->getName();
@@ -167,10 +172,7 @@ require __DIR__ . '/includes/header.php';
                                     class="variant-btn <?= $idx === 0 ? 'is-active' : '' ?>"
                                     data-variant-btn
                                     data-variant-id="<?= $v->getId() ?>"
-                                    data-sku="<?= FormatHelper::e($v->getSku()) ?>"
                                     data-stock="<?= $v->getStock() ?>"
-                                    data-batch-no="<?= FormatHelper::e($v->getBatchNo() ?? '') ?>"
-                                    data-expiry-date="<?= FormatHelper::e($v->getExpiryDate() ?? '') ?>"
                                     data-formatted-effective="<?= FormatHelper::e(FormatHelper::money($vEff)) ?>"
                                     data-formatted-price="<?= FormatHelper::e(FormatHelper::money($vOrig)) ?>"
                                     data-discount-percent="<?= $vDisc ?>"
@@ -186,20 +188,32 @@ require __DIR__ . '/includes/header.php';
                     </div>
 
                     <div class="variant-meta">
-                        <span>SKU: <strong id="detailSku"><?= FormatHelper::e($firstVariant->getSku()) ?></strong></span>
-                        <span>Tồn kho: <strong id="detailStock"><?= $firstVariant->getStock() > 0 ? 'Còn ' . $firstVariant->getStock() . ' sản phẩm' : 'Tạm hết hàng' ?></strong></span>
-                        <span>Số lô: <strong id="detailBatch"><?= FormatHelper::e($firstVariant->getBatchNo() ?: 'Đang cập nhật') ?></strong></span>
-                        <span>HSD: <strong id="detailExpiry"><?= FormatHelper::e($firstVariant->getExpiryDate() ?: 'Không áp dụng') ?></strong></span>
+                        <span>Tình trạng:
+                            <strong id="detailStock" class="stock-status <?= $firstVariant->getStock() > 0 ? 'is-in-stock' : 'is-out-of-stock' ?>">
+                                <?= $firstVariant->getStock() > 0 ? 'Còn hàng' : 'Tạm hết hàng' ?>
+                            </strong>
+                        </span>
                     </div>
                 <?php endif; ?>
 
-                <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px;">
+                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:20px;">
+                    <div class="detail-qty-wrap">
+                        <label for="detailQtyInput" class="sr-only">Số lượng</label>
+                        <input
+                            type="number"
+                            id="detailQtyInput"
+                            class="detail-qty-input"
+                            value="1"
+                            min="1"
+                            max="<?= $firstVariant ? max(1, $firstVariant->getStock()) : 1 ?>"
+                            <?= ($firstVariant && $firstVariant->getStock() <= 0) ? 'disabled' : '' ?>
+                        >
+                    </div>
                     <button
                         type="button"
                         id="detailAddCartBtn"
                         class="btn btn-primary"
                         data-variant-id="<?= $firstVariant ? $firstVariant->getId() : 0 ?>"
-                        data-coming-soon="Chức năng Thêm vào giỏ hàng sẽ kích hoạt ở Giai đoạn 4"
                         <?= ($firstVariant && $firstVariant->getStock() <= 0) ? 'disabled' : '' ?>
                     >
                         Thêm vào giỏ hàng
@@ -219,92 +233,84 @@ require __DIR__ . '/includes/header.php';
                         </div>
                     </div>
                 <?php endif; ?>
-
-                <?php if ($product->getDescription()): ?>
-                    <div style="margin-top:16px;">
-                        <h2 style="font-size:16px; margin:0 0 6px;">Công dụng &amp; Mô tả</h2>
-                        <p style="margin:0; color:var(--text-muted);"><?= nl2br(FormatHelper::e($product->getDescription())) ?></p>
-                    </div>
-                <?php endif; ?>
             </div>
         </div>
 
-        <!-- Tabs: Thông số / Thành phần / Đánh giá -->
-        <div class="detail-tabs" data-tabs>
-            <div class="tab-list" role="tablist">
-                <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab-target="tabSpecs">
-                    Thông số chi tiết
-                </button>
-                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="tabIngredients">
-                    Bảng thành phần
-                </button>
-                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="tabReviews">
-                    Đánh giá (<?= $product->getReviewCount() ?>)
-                </button>
-            </div>
-
-            <div class="tab-panel" id="tabSpecs" role="tabpanel">
-                <table class="specs-table">
-                    <tbody>
-                        <?php foreach ($specRows as [$label, $val]): ?>
-                            <tr>
-                                <th><?= FormatHelper::e($label) ?></th>
-                                <td><?= FormatHelper::e((string) $val) ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="tab-panel" id="tabIngredients" role="tabpanel" hidden>
-                <p style="color:var(--text-muted); max-width:74ch; margin:0;">
-                    <?= $product->getIngredients()
-                        ? nl2br(FormatHelper::e($product->getIngredients()))
-                        : 'Sản phẩm thuộc nhóm dụng cụ / phụ kiện hoặc đang cập nhật bảng thành phần chi tiết.' ?>
-                </p>
-            </div>
-
-            <div class="tab-panel" id="tabReviews" role="tabpanel" hidden>
-                <?php $totalRev = max(1, array_sum($ratingBreakdown)); ?>
-                <div class="rating-summary">
-                    <div class="rating-big">
-                        <strong><?= $product->getRatingAvg() > 0 ? number_format($product->getRatingAvg(), 1) : '—' ?></strong>
-                        <span><?= $product->getReviewCount() ?> đánh giá xác thực</span>
-                    </div>
-                    <div class="rating-bars">
-                        <?php for ($s = 5; $s >= 1; $s--): ?>
-                            <?php
-                            $cnt = (int) ($ratingBreakdown[$s] ?? 0);
-                            $pct = $product->getReviewCount() > 0 ? round(($cnt / $totalRev) * 100) : 0;
-                            ?>
-                            <div class="rating-bar-row">
-                                <span><?= $s ?> ★</span>
-                                <div class="rating-bar-track">
-                                    <div class="rating-bar-fill" style="width:<?= $pct ?>%"></div>
-                                </div>
-                                <span><?= $cnt ?></span>
-                            </div>
-                        <?php endfor; ?>
-                    </div>
-                </div>
-
-                <?php if (empty($reviews)): ?>
-                    <p style="color:var(--text-muted);">Chưa có đánh giá nào cho sản phẩm này.</p>
-                <?php else: ?>
-                    <?php foreach ($reviews as $rev): ?>
-                        <div class="review-item">
-                            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-                                <strong><?= FormatHelper::e($rev['full_name']) ?></strong>
-                                <span class="rating-pill"><?= str_repeat('★', (int) $rev['rating']) ?></span>
-                            </div>
-                            <p style="margin:0; color:var(--text-muted); font-size:14px;">
-                                <?= FormatHelper::e($rev['comment'] ?? '') ?>
-                            </p>
-                        </div>
+        <!-- 1. Chi tiết sản phẩm (gồm Thông số & Thành phần) -->
+        <section class="detail-section-box" aria-labelledby="headingSpecs">
+            <h2 class="detail-section-title" id="headingSpecs">CHI TIẾT SẢN PHẨM</h2>
+            <table class="specs-table">
+                <tbody>
+                    <?php foreach ($specRows as [$label, $val]): ?>
+                        <tr>
+                            <th><?= FormatHelper::e($label) ?></th>
+                            <td><?= nl2br(FormatHelper::e((string) $val)) ?></td>
+                        </tr>
                     <?php endforeach; ?>
-                <?php endif; ?>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 2. Mô tả sản phẩm (hiển thị trực tiếp thành bảng/khối riêng) -->
+        <section class="detail-section-box" aria-labelledby="headingDesc">
+            <h2 class="detail-section-title" id="headingDesc">MÔ TẢ SẢN PHẨM</h2>
+            <table class="specs-table desc-table">
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="product-desc-content">
+                                <?= $product->getDescription()
+                                    ? nl2br(FormatHelper::e($product->getDescription()))
+                                    : 'Đang cập nhật mô tả chi tiết cho sản phẩm này.' ?>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 3. Đánh giá sản phẩm -->
+        <section class="detail-section-box" id="reviews" aria-labelledby="headingReviews">
+            <h2 class="detail-section-title" id="headingReviews">ĐÁNH GIÁ SẢN PHẨM (<?= $product->getReviewCount() ?>)</h2>
+            <?php $totalRev = max(1, array_sum($ratingBreakdown)); ?>
+            <div class="rating-summary">
+                <div class="rating-big">
+                    <strong><?= $product->getRatingAvg() > 0 ? number_format($product->getRatingAvg(), 1) : '—' ?></strong>
+                    <span><?= $product->getReviewCount() ?> đánh giá xác thực</span>
+                </div>
+                <div class="rating-bars">
+                    <?php for ($s = 5; $s >= 1; $s--): ?>
+                        <?php
+                        $cnt = (int) ($ratingBreakdown[$s] ?? 0);
+                        $pct = $product->getReviewCount() > 0 ? round(($cnt / $totalRev) * 100) : 0;
+                        ?>
+                        <div class="rating-bar-row">
+                            <span><?= $s ?> ★</span>
+                            <div class="rating-bar-track">
+                                <div class="rating-bar-fill" style="width:<?= $pct ?>%"></div>
+                            </div>
+                            <span><?= $cnt ?></span>
+                        </div>
+                    <?php endfor; ?>
+                </div>
             </div>
-        </div>
+
+            <?php if (empty($reviews)): ?>
+                <p style="color:var(--text-muted); margin:0;">Chưa có đánh giá nào cho sản phẩm này.</p>
+            <?php else: ?>
+                <?php foreach ($reviews as $rev): ?>
+                    <div class="review-item">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                            <strong><?= FormatHelper::e($rev['full_name']) ?></strong>
+                            <span class="rating-pill"><?= str_repeat('★', (int) $rev['rating']) ?></span>
+                        </div>
+                        <p style="margin:0; color:var(--text-muted); font-size:14px;">
+                            <?= FormatHelper::e($rev['comment'] ?? '') ?>
+                        </p>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </section>
 
         <?php if (!empty($related)): ?>
             <div style="margin-top:48px;">

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Helpers\CsrfHelper;
 use App\Helpers\FormatHelper;
 use App\Services\AuthService;
+use App\Services\CartService;
 use App\Services\CatalogService;
 
 require_once __DIR__ . '/../config/database.php';
@@ -17,26 +18,27 @@ if (!isset($catalogService) || !($catalogService instanceof CatalogService)) {
 if (!isset($authService) || !($authService instanceof AuthService)) {
     $authService = new AuthService(get_pdo());
 }
+if (!isset($cartService) || !($cartService instanceof CartService)) {
+    $cartService = new CartService(get_pdo());
+}
 
 $currentCustomerSession = $authService->getCurrentCustomerSession();
-$navCategoryTree = $catalogService->getCategoryTree();
-$currentSearchQ  = trim((string) ($_GET['q'] ?? ''));
-$currentCatId    = (int) ($_GET['category_id'] ?? 0);
-$docTitle        = isset($pageTitle) && $pageTitle !== ''
+$currentUserId          = $currentCustomerSession !== null ? (int) $currentCustomerSession['id'] : null;
+$navCategoryTree        = $catalogService->getCategoryTree();
+$currentSearchQ         = trim((string) ($_GET['q'] ?? ''));
+$currentCatId           = (int) ($_GET['category_id'] ?? 0);
+$docTitle               = isset($pageTitle) && $pageTitle !== ''
     ? $pageTitle . ' — ' . APP_NAME
     : APP_NAME . ' — Mỹ phẩm chính hãng & Tư vấn làn da';
-$cartCount       = 0;
-if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
-    foreach ($_SESSION['cart'] as $qty) {
-        $cartCount += (int) $qty;
-    }
-}
+$cartCount              = $cartService->getCartCount($currentUserId);
+$cartCsrfToken          = CsrfHelper::token('cart');
 ?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-cart" content="<?= FormatHelper::e($cartCsrfToken) ?>">
     <title><?= FormatHelper::e($docTitle) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -109,14 +111,14 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
                         <a href="<?= FormatHelper::e(app_url('register.php')) ?>" class="header-register-btn">Đăng ký</a>
                     </div>
                 <?php endif; ?>
-                <button type="button" class="header-cart-btn" data-coming-soon="Giỏ hàng &amp; Thanh toán sẽ kích hoạt ở Giai đoạn 4">
+                <a href="<?= FormatHelper::e(app_url('cart.php')) ?>" class="header-cart-btn" aria-label="Xem giỏ hàng">
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
                         <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
                         <line x1="3" y1="6" x2="21" y2="6"></line>
                         <path d="M16 10a4 4 0 0 1-8 0"></path>
                     </svg>
                     <span class="cart-badge" id="headerCartBadge"><?= $cartCount ?></span>
-                </button>
+                </a>
             </div>
         </div>
 
@@ -182,6 +184,7 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
                     </div>
                     <div class="mobile-auth-actions">
                         <a href="<?= FormatHelper::e(app_url('profile.php')) ?>" class="btn btn-outline btn-sm">Tài khoản</a>
+                        <a href="<?= FormatHelper::e(app_url('order_history.php')) ?>" class="btn btn-outline btn-sm">Đơn hàng</a>
                         <form action="<?= FormatHelper::e(app_url('logout.php')) ?>" method="post">
                             <?= CsrfHelper::input('logout') ?>
                             <button type="submit" class="btn btn-primary btn-sm">Đăng xuất</button>
